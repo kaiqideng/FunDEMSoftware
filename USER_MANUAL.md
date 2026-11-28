@@ -986,16 +986,17 @@ Independent constant and hydrodynamic loads accumulate before local damping,
 regardless of menu/add order. The Average unbalanced force ratio uses the
 undamped loads. If the target also has a continuous velocity constraint,
 kinematic enforcement follows force assembly on CPU, GPU and Hybrid.
-In coupled SPH/solid steps, the solver combines the Contact and Bond loads
-with the fluid force and torque held for the acoustic interval, then adds
-constant external loads. A new acoustic interval repeats this composition
-with the refreshed fluid reaction. The desktop adapter measures the undamped
-force ratio, applies damping and enforces velocity constraints before the
-next solid kick. SPH boundary samples on solids under **Constant** or
-**Harmonic** velocity constraints follow the imposed motion even when the solid
-has finite mass. A later Event with no continuous constraint uses the body's
-computed acceleration again. Scheduled **Reset velocities** acts only at its
-configured steps.
+In coupled SPH/solid steps, the first solid half kick uses the previously
+assembled force and torque. After drift, the solver assembles Contact and
+Bond loads and adds the fluid force and torque from the current acoustic
+interval. The desktop adapter then adds constant external loads, measures the
+undamped force ratio, applies damping and enforces velocity constraints
+before the second solid half kick. SPH boundary samples follow each LS solid's actual motion,
+including **Constant** and **Harmonic** velocity constraints on finite-mass
+solids. For every moving solid, SPH uses the change in boundary sample velocity
+over the acoustic interval to evaluate its acceleration. Starting a new motion
+or applying a scheduled **Reset velocities** establishes a fresh velocity
+reference at the synchronized step.
 Built-ins need no DLL import; none applies a velocity constraint to SPH particles.
 
 ### Boundary
@@ -1055,9 +1056,16 @@ before computing Submit. Its retained fluid populations keep their saved
 positions, velocities and density. Their restored solver pressure scales by
 the square of the new-to-saved sound-speed ratio.
 
-Block sets Count XYZ and Placement → Position XYZ and generates a regular
-array centered at that placement with zero authored velocity. Jet groups
-Position XYZ, Direction XYZ, Radius, Speed and Duration under Outlet. It emits
+Block sets **Count XYZ** and **Placement → Position XYZ** and starts at rest.
+FunDEM keeps the counts fixed and aligns the Block to the world sampling grid.
+It rounds the Block's minimum corner to the nearest multiple of the shared
+spacing on each axis. Halfway values round away from zero. Position XYZ
+stores the requested center. The read-only **Aligned center XYZ (m)** shows
+the center used for procedural placement. Preview and Run apply the same
+rule to existing projects. Retained particles from an imported State use
+their saved positions.
+
+Jet groups Position XYZ, Direction XYZ, Radius, Speed and Duration under Outlet. It emits
 fluid from a maintained inlet buffer. Before execution its outlet is a guide. SPH sources carry forward, but later events cannot edit inherited
 definitions. In Simulation and Results, Jet Information shows **Jet duration
 (s)** and **Nozzle position XYZ (m)** when available, above **State...**. The
@@ -1075,9 +1083,10 @@ remains an independent control, initially checked for particles.
 
 During LSDEM + SPH execution, existing LS particles retain their local boundary
 virtual-particle arrangement across Events. A newly introduced LS particle receives
-its own samples when fluid is available. Those samples move with their LS owner;
-the solver refreshes world geometry, inlet masks and neighbor searches at the
-Event boundary. CPU, GPU and Hybrid use the same sampling lifecycle.
+its own samples on the fixed world grid when fluid is available. On each
+axis, grid points sit halfway between whole multiples of the SPH spacing.
+Those samples move with their LS owner. The solver refreshes world geometry, inlet masks and neighbor
+searches at the Event boundary. CPU, GPU and Hybrid use the same sampling lifecycle.
 
 ## 5. Run control and locking
 
@@ -1577,9 +1586,9 @@ Grid switch. **Figure** defaults to 14 px axis titles, 12 px tick labels,
 Inward ticks and enabled Grid/Legend; Outward ticks are also available.
 Axis and Figure changes use Results presentation Undo/Redo, without Reload.
 
-The toolbar has one fixed-width **Chart**/**Data table** toggle showing the
-current view; click it to switch. Table values and column/row headers are
-centered. Chart, table, Copy TSV and Save CSV retain the same accepted data;
+On the chart, click **Data Table** to show the table. Click **Chart** to
+return. The same fixed-width toolbar button serves both actions. Table values
+and column/row headers are centered. Chart, table, Copy TSV and Save CSV retain the same accepted data;
 alignment and tick-label formatting do not reduce numerical export precision.
 Copy is limited to 100,000 cells and 16 MiB of generated text, including the
 bounding rectangle of a sparse selection. An oversized copy shows an inline
