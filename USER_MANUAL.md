@@ -88,13 +88,16 @@ named binary files beside it. A referenced `data-<sha>.fundem-data` file contain
 irreplaceable imported geometry, imported particles and per-particle initial
 state. Keep it with the JSON when copying or sharing the project. An optional
 `cache-<sha>.fundem-cache` speeds Open; if omitted or invalid, procedural
-geometry/templates rebuild from the configuration. SPH Block/Jet arrays derive
-from count and spacing. Users name only the project, not these sibling files.
+geometry/templates rebuild from the configuration. SPH sources rebuild
+using the saved spacing, Block grid indices or Jet outlet and discharge
+settings. FunDEM names these sibling files automatically.
 Shared SPH settings are saved only for LSDEM + SPH projects. DEM projects
 do not require fluid parameters and do not save an inactive `sph` section.
-Only the current unversioned project and sidecar layout is accepted.
-Retired product identities, numbered schema/storage markers and retired embedded-array formats are rejected;
-do not relabel an old file or remove a marker to pretend to convert its data.
+Open accepts the current unversioned project and sidecar layout. An editable
+SPH project uses the domain settings, Block grid indices and each Jet's
+world-space nozzle center. Compatible Results can resolve older Jet
+placement fields for archive inspection and export.
+Open rejects numbered schema/storage markers and retired embedded arrays.
 Bundled assets are mechanically converted without changing their physical
 parameters or accepted numerical arrays. An unsuccessful Open preserves the
 current project.
@@ -684,9 +687,10 @@ Simulation and Results links select the corresponding Setup object only when
 its target and required source definitions match the loaded project. Results
 resolves displayed names from its archived project. Activating an unmatched
 reference explains why navigation is unavailable without discarding its
-archived name or changing the project. Particle count is not repeated here.
-SPH Information includes **State...** in Simulation and Results. A Jet also
-shows **Jet duration (s)** and **Nozzle position XYZ (m)** when available.
+archived name or changing the project.
+SPH Information includes **State...** in Simulation and Results. Block
+shows its configured **Particle count** and **Block size XYZ (m)**. Jet
+shows **Jet duration (s)** when available.
 
 Use **State...** in the last row of Property's **Information** group to inspect
 particle state. The window title is **State — <instance name>**. The button has no name
@@ -1026,55 +1030,53 @@ accepted project; other force records and stable target IDs are preserved.
 
 ### SPH
 
-In LSDEM + SPH, select **SPH Parameters** beside Events. Set spacing
-and smoothing length in **Discretization**, and reference density and dynamic
-viscosity in **Fluid**. Set smoothing length between one and two times the
-spacing. Set reference density above 1e-12 kg/m³. Initial particle mass is
-reference density times spacing cubed and must be finite and greater than
-1e-12 kg. Click **Lock source parameters** to validate the settings and make
-the two groups read-only. The same footer action becomes
-**Unlock source parameters**. In **Particle Instances +**, this lock enables
-**SPH block...** and **SPH jet...**. **Solid particle...** is available in
-either lock state. In DEM the Add action opens solid-instance Configuration
-directly.
+In LSDEM + SPH, select **SPH Domain** beside **Events**. Under **Grid**, set
+**Particle spacing (m)** and **Grid point count XYZ**.
+Each axis starts at index 1 and its center is half a spacing from the world
+origin. Its last center is `maximum count × spacing − half a spacing`.
+**Information** shows the first point, last point and domain size in meters.
+The domain sets where Blocks can be placed. Jet outlet centers use world
+coordinates. Event boundaries and solids determine how the fluid can move.
 
-To change Discretization or Fluid later, click **Unlock source parameters**.
-If the project contains SPH sources, this action asks for confirmation before
-removing **all Blocks and Jets in all Events** and their generated arrays.
-Choose **Yes** to confirm the undoable change or **Cancel** to retain the
-accepted state. After editing, lock the source parameters before adding
-replacement sources. An editable Block or Jet can be Reconfigured using
-the locked shared spacing.
+Click **Lock domain** to make spacing and maximum counts read-only. In
+**Particle Instances +**, the lock enables the SPH Block and Jet actions.
+Solid instances are available in either lock state. To change spacing or
+counts, use **Unlock domain**. If sources already exist, confirm removal of
+the authored Blocks and Jets from every Event, or cancel to leave them in
+place. Lock the revised domain, then recreate the Event sources. Undo
+restores the accepted domain and sources together.
 
-**Solver → Artificial speed of sound (m/s)** stays editable after the source
-lock. Adjusting it preserves every Block and Jet. The solver derives its
-maximum design-velocity scale as sound speed divided by ten. The first
-successful ordinary **Submit** locks the sound speed and the footer for
-the retained session. **Reset** restores sound-speed editing and preserves the
-source lock and instances. An imported State also accepts a sound-speed edit
-before computing Submit. Its retained fluid populations keep their saved
-positions, velocities and density. Their restored solver pressure scales by
-the square of the new-to-saved sound-speed ratio.
+In **SPH Parameters**, set smoothing length, reference density, dynamic
+viscosity and artificial speed of sound under **Fluid properties**. These
+fields remain editable after the domain is locked. Before Submit, set
+smoothing length between one and two particle spacings. Reference density and the mass
+it gives to one particle must exceed 1e-12 in their respective SI units.
+Viscosity is nonnegative and sound speed is positive. The first accepted
+**Submit** freezes these settings for the solver session. **Reset** restores
+editing. The solver's maximum design-velocity scale is sound speed divided by ten.
+Projects with recorded SPH State keep spacing, smoothing length, reference
+density and viscosity read-only. Maximum counts follow the domain lock.
+Artificial speed of sound remains editable before Submit.
 
-Block sets **Count XYZ** and **Placement → Position XYZ** and starts at rest.
-FunDEM keeps the counts fixed and aligns the Block to the world sampling grid.
-It rounds the Block's minimum corner to the nearest multiple of the shared
-spacing on each axis. Halfway values round away from zero. Position XYZ
-stores the requested center. The read-only **Aligned center XYZ (m)** shows
-the center used for procedural placement. Preview and Run apply the same
-rule to existing projects. Retained particles from an imported State use
-their saved positions.
+For a **Block**, enter **First grid index XYZ** and **Last grid index XYZ** along
+X, Y and Z. The range includes both ends, so index 3 through index 7 creates
+five points on that axis. The water starts at rest.
 
-Jet groups Position XYZ, Direction XYZ, Radius, Speed and Duration under Outlet. It emits
-fluid from a maintained inlet buffer. Before execution its outlet is a guide. SPH sources carry forward, but later events cannot edit inherited
-definitions. In Simulation and Results, Jet Information shows **Jet duration
-(s)** and **Nozzle position XYZ (m)** when available, above **State...**. The
-duration is the configured emission period. For an authored Jet, Position XYZ and the other Outlet settings determine
-the outlet center in world coordinates. A Jet
-restored from State shows the saved physical outlet even when its imported
-particle cloud has a different center. Block Information contains the
-**State...** action. Display
-follows Information for both sources.
+For a **Jet**, enter **Nozzle center XYZ (m)**, direction, radius, speed
+and duration. The nozzle center is a signed world coordinate and defaults
+to (0, 0, 0). It marks the center of the outlet plane in both the preview
+and the solver. The first particle layer lies half a particle spacing
+upstream. Direction orients the outlet and its inlet layers. Each Jet emits
+for its configured duration and can continue across an Event boundary.
+
+SPH sources carry forward with their owning Event and stable IDs. In both
+Simulation and Results, Block Information shows **Particle count** and
+**Block size XYZ (m)**. The count is the product of the inclusive point
+counts on X, Y and Z. Jet Information shows **Jet duration (s)** when
+available. Both provide the **State...** inspection action. Imported State preserves
+saved particle positions and the physical Jet outlet. Exporting from a compatible
+pre-grid result archive retains a Block's saved axis counts for Property inspection. Display follows
+Information for both sources.
 Solid and SPH Simulation Display contains Opacity (%) and Uniform color,
 not a Hide particles checkbox. Opacity 0 makes an object fully transparent
 without removing its definition. Old Simulation snapshot `hidden` values are
@@ -1194,8 +1196,9 @@ Results Work Tree has two top-level rows, **Animation** and **Plot**.
 Animation contains **Particle Instances**, **Bonds**, **Contacts**,
 **Legend** and **Filter**. Particle Instances combines solids with applicable
 SPH Block/Jet sources.
-Their Results Property keeps State inspection and Display without Particle count
-or Initial velocity summaries from the authored source.
+Their Results Property includes State inspection and Display. Block also
+reports its source particle count and size. The State table follows the
+current Results frame.
 Each object appears once in its category, regardless of which Event introduced
 it. There is no Events submenu, Event selection or Event Property/frame-range
 panel. Object selection shows its own read-only information and editable
@@ -1765,8 +1768,8 @@ Restorable SPH State samples also carry raw unwrapped fluid state and Jet
 source/supply/release progress. An unchanged imported source continues its
 remaining supply at rebased source times, including after a sound-speed edit.
 A reconfigured source starts from its current Block or Jet definition.
-Confirmed **Unlock source parameters** retains its ordinary behavior of removing
-SPH sources from the editable setup. The saved State observation retains the
+Confirmed **Unlock domain** clears the authored SPH sources from the editable
+setup. The saved State observation retains the
 original fluid data and source definitions. **Export State...** can still select
 those recorded sources after deletion or unlocking, including after reopening
 the saved project. For a retained population, SPH searches and hydraulic
