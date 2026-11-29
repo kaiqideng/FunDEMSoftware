@@ -696,17 +696,16 @@ Use **State...** in the last row of Property's **Information** group to inspect
 particle state. The window title is **State — <instance name>**. The button has no name
 label and aligns with the value column. **Reconfigure** remains outside all
 groups at the bottom.
-The resizable read-only dialog uses the common Configuration/table shell,
-with **Close** only, scrollbars and selection/copy. It remains available when
-physical settings are locked. Clicking State again for the same instance in
+The resizable read-only dialog has scrollbars and lets you select and copy
+cells. Close it using the title-bar close control or Esc. It remains available
+when physical settings are locked. Clicking State again for the same instance in
 the same workspace and recording brings its open window forward instead of
 opening a copy. Different instances can have separate State windows;
 Simulation and Results inspections remain separate. After Reconfigure, clicking
 Simulation State refreshes the existing window with the accepted initial
 state. Close and reopen State for a fresh window. Opening or creating another
 project closes its previous authored State windows.
-The window contains only the table and a common
-read-only **Summary** showing **Initial time (s)** in Simulation or
+The window shows the table and a read-only **Summary** with **Initial time (s)** in Simulation or
 **Recorded time (s)** in Results, followed by **Bounding box center XYZ (m)**,
 **Bounding box size XYZ (m)**,
 **Max velocity magnitude (m/s)** and **Max angular velocity magnitude (rad/s)**.
@@ -733,7 +732,11 @@ replaces those values with recorded poses after a run.
 In **Results**, State follows the current frame displayed by Render View.
 Changing the playback frame updates the table and Summary together from that
 already decoded observation. No extra archive read or playback seek is made.
-State has no Frame group, frame selector, separate timestamp header or recording-status header.
+Use **Export Excel...** to save the particle data shown in the window to
+an `.xlsx` workbook. The rows start on the **Particle State** sheet. If the
+table exceeds Excel’s sheet limit, later rows continue on numbered sheets
+with the same headings and units. Available values are numeric cells, and
+missing values appear as **Unavailable**. Summary stays in the window.
 An instance absent from the current frame has an empty table and **Unavailable**
 summaries, not another frame's or authored values. New saved frames do not move
 this inspection unless Render View changes; same-index boundary replacement
