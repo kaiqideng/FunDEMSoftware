@@ -1,166 +1,34 @@
-# FunDEM 1.0
+# FunDEM 2.0
 
-FunDEM is a Windows x64 desktop workbench for spherical and level-set DEM,
-including coupled LSDEM + SPH fluid–solid simulations.
+FunDEM is a Windows desktop workbench for discrete element method (DEM) simulations with spherical and level-set particles. Prepare a model, run a sequence of events, and replay or analyze recorded particle, contact, and bond data. Geometry processing and simulation use the open-source [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma) core.
 
-## Features
+## Download for Windows x64
 
-- **Setup:** materials, contact material pairs, LS geometries and reusable
-  Sphere/LS Particle Templates. Create single-particle, lattice and random
-  populations with reproducible radius, shape and orientation settings.
-- **Simulation:** named Events, particle instances, Bonds, free or periodic
-  boundaries, motion constraints, force/torque, velocity resets, Global damping
-  and sphere hydrodynamics.
-- **Run control:** Submit accepts the pending Event prefix through the selected
-  Event; Withdraw releases its unstarted submitted suffix. The first Submit
-  selects CPU/GPU/Hybrid and an output folder. Choose an unlimited, 1, 10 or
-  100-step budget, then Run/Pause/Resume or Reset.
-  Particle, Contact, Bond and SPH state continues across Events.
-  Existing LS boundary samples retain their local geometry during Event changes;
-  newly introduced LS particles append their own samples on every backend.
-- **Resources:** View > Resource Usage reports system memory, graphics memory
-  and disk space, with automatic Result-frame and Render-data cache budgets.
-  Preload and Clear cache preserve the accepted view. Capacity checks guard
-  supported generation, import, rendering and recording operations.
-- **Render View:** direct framing, standard-view, projection, coordinate-axis
-  and reference-grid controls, with consistent CAD-style icons.
-- **SPH:** shared fluid properties, regular Blocks and finite-duration Jets
-  coupled to LS solids.
-- **Results:** recorded-frame playback, synchronized particle State tables,
-  independent particle/Contact/Bond displays, movable legends, Clip and Threshold.
-- **Plot:** Time history, XY curve, Scatter, Histogram and uniaxial compression;
-  configurable curves/axes, data tables, manual Reload, CSV and figure export.
-- **Exchange:** solid-particle DAT and complete State transfer. Export State
-  selects a saved State frame and particle instances, with optional Bonds.
-- **Images/video:** recorded Animation-frame PNG and H.264 MP4 export with
-  timestamps and responsive cancellation.
+[Download FunDEM 2.00](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/2.00)
 
-## Download
-
-[Download FunDEM 1.0](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/v1.0)
-
-| Portable ZIP | Execution modes |
+| Package | Execution modes |
 | --- | --- |
-| CPU | CPU |
-| CUDA | CPU; GPU/Hybrid with compatible NVIDIA hardware and an installed driver |
+| [CPU](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.00/FunDEM-Workbench-Windows-x64.zip) | CPU execution without a CUDA installation. |
+| [CUDA](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.00/FunDEM-Workbench-Windows-CUDA-x64.zip) | CPU, GPU, and Hybrid execution. GPU and Hybrid require compatible NVIDIA hardware and a driver supported by the release. |
 
-CPU is the default. Hybrid advances Sphere/SPH on GPU and LS on CPU.
-The CUDA ZIP includes the application runtime libraries. Unavailable backends
-produce an explicit error.
+Check the downloaded ZIP against [SHA256SUMS.txt](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.00/SHA256SUMS.txt). Extract the complete ZIP and run `Windows/FunDEM.exe`. Keep the bundled runtime files, examples, and documentation together. Save projects and results outside the application directory.
 
-Verify `SHA256SUMS.txt`, extract the entire ZIP and run `Windows/FunDEM.exe`.
-Keep matching libraries, plugins, examples, documentation and notices together.
-Save projects and results outside the installation directory.
+## From setup to results
 
-## Included examples
+- In **Setup**, define particle materials and separate contact material pairs for sphere-related and level-set contacts. Create reusable sphere or level-set packings, and assign bond materials for fracture and stiffness softening.
+- In **Simulation**, place a packing or a single level-set particle, then configure events, loads, motion, and bonds. Set execution mode, the domain, the output directory, and the frame interval in **Run Preparation**.
+- In **Results**, replay recorded frames and use the same data for plots and exports. Inspect particles, contacts, and bonds, then export the selected object's current frame to Excel. Export plots as CSV or figures and animations as MP4.
 
-**File > Open Project > Examples** opens seven independent editable projects:
+## Try an example
 
-<!-- fundem-example-videos:start -->
-### 1. Gömböc self-righting
+Choose **File → Open Project → Examples → Sphere rebound** for a first run. Submit the example's event, select **Run**, then open **Results** to play the recorded frames. The eight built-in examples also include Gömböc self-righting, interlocked chain, cloth twist, and bonded specimens for uniaxial compression and three-point bending. Read the [user manual](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.00/USER_MANUAL.md) and [example guide](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.00/EXAMPLE_GUIDE.md).
 
-Rocking and settling of a Gömböc-shaped level-set particle on a flat support.
+## Projects, results, and checkpoints
 
-![Gömböc self-righting](media/examples/gombocSelfRighting.gif)
+Keep a `.fundem.json` project together with its required `.fundem-data` files. To reopen a run, select its `run.json` in **File → Open Results**. The workbench opens Results archives and exported State projects saved in the current desktop format.
 
-[Download original MP4 · 2:00](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation1.mp4)
+To continue a simulation from a native checkpoint, choose **File → Import State** and select the `.fstart` file produced by FunDEMGamma. A new run starts its own step and time counters at zero. Keep the original checkpoint available when reopening a saved continuation project.
 
-### 2. Interlocked chain
+## Earlier releases
 
-A suspended chain assembled from individual interlocking level-set links.
-
-![Interlocked chain](media/examples/interlockedChain.gif)
-
-[Download original MP4 · 0:15](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation2.mp4)
-
-### 3. Cloth drop into a box
-
-A sheet of bonded particles drops onto a box and bends around its edges.
-
-![Cloth drop into a box](media/examples/clothBoxDrop.gif)
-
-[Download original MP4 · 0:03](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation3.mp4)
-
-### 4. Dam break around a square column
-
-SPH flow passes around a solid column, with particle colors showing velocity magnitude.
-
-![Dam break around a square column](media/examples/damBreakSquareColumn.gif)
-
-[Download original MP4 · 0:03](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation4.mp4)
-
-### 5. Brazil nut segregation
-
-A large intruder rises through a bed of smaller grains during container vibration.
-
-![Brazil nut segregation](media/examples/brazilNut.gif)
-
-[Download original MP4 · 0:07](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation5.mp4)
-
-### 6. Superellipsoid mixing drum
-
-Two colored populations of non-spherical particles tumble and redistribute inside a rotating drum.
-
-![Superellipsoid mixing drum](media/examples/superellipsoidDrum.gif)
-
-[Download original MP4 · 0:08](https://github.com/kaiqideng/FunDEMSoftware/releases/download/v1.0/animation6.mp4)
-
-### 7. Random-shape particle column
-
-Irregular level-set particles settle within a confined column.
-<!-- fundem-example-videos:end -->
-
-Opening an example leaves calculation under user control. The inputs have
-open/save, short native execution and recorded-replay checks. Physical
-validation applies to each documented comparison and its stated criteria.
-
-## Files and continuation
-
-Projects use `.fundem.json`. Retain their required `.fundem-data` siblings.
-JSON stores configuration; sidecars hold required numerical data.
-State and Animation have independent recording intervals.
-
-Current Results archives share fixed particle, Bond and SPH definitions across
-frames. Dynamic states and interaction histories remain frame-specific.
-Earlier archives without shared definitions are rejected. Exported State
-projects embed their required definitions.
-
-Recorded Results support replay and analysis. Export State creates a separate
-continuation project with selected particles, their dependencies and retained
-interaction histories. Contacts/Bonds require both endpoints within the
-selected instances. Include bonds controls Bond export. Import restores a
-protected, zero-time Imported state Event.
-
-Before the first computing Submit, imported Bond recipes permit Name,
-fracture/damage switches, strengths, internal friction and fracture-energy
-edits. Saved stiffness, geometry, endpoint frames, damage and broken state
-remain fixed. Broken Bonds retain their broken state. Strength and Damage
-groups follow their fracture and progressive-damage choices.
-
-The first computing Event shares its zero-time indexed frame with the imported
-base. Results binds to the new recording and refreshes saved frame lists while
-keeping the displayed frame selected. Playback and seeking remain available
-during calculation. The decoded-frame cache accounts for retained SPH data.
-
-DAT export selects a saved complete State frame and solid-particle instance.
-It transfers geometry, material, pose and velocity data into editable authored
-objects. State also preserves interaction history for
-continuation. Filters control rendering; exports and Plot use explicit
-data selections.
-
-Read the [User Manual](USER_MANUAL.md) and [Example Guide](EXAMPLE_GUIDE.md).
-
-## Numerical core and notices
-
-[FunDEMBeta](https://github.com/kaiqideng/FunDEMBeta) is the separately open-source
-numerical core. Its
-[validation directory](https://github.com/kaiqideng/FunDEMBeta/tree/main/validation)
-contains comparison inputs, reports and reproducibility instructions.
-
-This repository distributes application packages and user documentation.
-Desktop source is maintained privately. FunDEMBeta uses Apache-2.0;
-desktop and third-party components retain their respective licenses.
-Preserve the [core attribution](FUNDEM_CORE.md),
-[third-party notices](THIRD_PARTY_NOTICES.md) and original license texts.
-Microsoft Store submission and certification are separate release steps.
-
+[FunDEM 1.0.1](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/v1.0.1) remains available for the earlier desktop workflow, including its coupled SPH–DEM mode.
