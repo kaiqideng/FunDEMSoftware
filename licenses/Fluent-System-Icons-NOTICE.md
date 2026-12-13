@@ -1,22 +1,17 @@
 # Fluent System Icons attribution
 
 The following monochrome SVG assets are original Microsoft Fluent System Icons,
-Regular artwork. Their stock paths, view boxes, and native optical weights have
+Regular artwork. Their stock paths, view boxes and native optical weights have
 not been redrawn or restroked.
 
 | Local asset | Original glyph |
 | --- | --- |
 | materials.svg | Layer 20 Regular |
 | material-pairs.svg | Shape Intersect 20 Regular |
-| particle-instances.svg | Cube 20 Regular |
-| events.svg | Folder Open 20 Regular |
-| geometry.svg | Shapes 20 Regular |
-| templates.svg | Grid Circles 24 Regular |
-| ls-particle-templates.svg | Cube Multiple 20 Regular |
-| fluid.svg | Fluid 20 Regular |
+| block.svg | Cube 20 Regular |
+| events.svg | Animal Paw Print 20 Regular |
 | particle-external-constraints.svg | Link 20 Regular |
 | add.svg | Add 16 Regular |
-| camera.svg | Camera 20 Regular |
 | play.svg | Play 20 Regular |
 | playback-first.svg | Previous 20 Regular |
 | playback-last.svg | Next 20 Regular |
@@ -33,96 +28,90 @@ not been redrawn or restroked.
 
 Source: https://github.com/microsoft/fluentui-system-icons
 
-The shared control glyphs from Add through Question Circle were imported from
-upstream commit `83b26348c811f072429427ff48362238656524fe`. Original files are
-under `assets/<Glyph name>/SVG/ic_fluent_<glyph_name>_<size>_regular.svg`.
+The stock glyphs were imported from upstream commit
+`83b26348c811f072429427ff48362238656524fe`. Original files are under
+`assets/<Glyph name>/SVG/ic_fluent_<glyph_name>_<size>_regular.svg`.
 Most application-owned action glyphs use this family, including menu ticks,
 expansion and submenu chevrons, and explicitly enabled parameter help.
 Standard checkbox controls use Qt Fusion's original 16 px indicators; no
 duplicate Checkbox SVG assets are bundled or used to redraw checkboxes.
-The Camera action asset and the active Box Edit, Calculator, and
-Data Histogram workspace assets are stock SVGs from the same commit.
-The two Fit actions use Lucide `maximize-2` and `focus` instead; see the bundled
-`licenses/Lucide-Icons-NOTICE.md` for their ISC notice and adaptations.
-The Shape Intersect asset also preserves its raw stock SVG from that commit.
-Solid Particle Instances reuse the stock Cube 20 Regular previously used for
-Geometry, retaining `particle-instances.svg` and `UiIcon::ParticleInstances`.
-SPH Parameters and SPH Block/Jet leaves share the stock Fluid 20 Regular.
-Events, Geometry, Sphere Templates, LS Particle Templates and Particle External
-Constraints also use untouched stock artwork through their existing registry
-entries. Grid Circles is supplied upstream at 24 and 28 units, not 20; the
-24-unit original is rendered in the same shared 20 logical-pixel tree slot.
-Work Tree object glyphs draw at the common 20 logical px size; they are decorative,
-not additional actions or focus targets.
-Workspace artwork uses the shared 20 logical px size inside 40 px buttons,
-without changing the original paths. Play is shared by simulation and Results
-transport controls, not the workspace rail.
-OS-owned title-bar controls retain their system appearance. FunDEM's
-application logo is not a UI control glyph.
+The active Box Edit, Calculator and Data Histogram workspace assets are stock
+SVGs from the same commit. All sixteen Render View action glyphs, including
+Fit scene and Fit selection, use original FunDEM CAD artwork. The retained
+`licenses/Lucide-Icons-NOTICE.md` records historical attribution for earlier
+Fit assets.
 
-These symbols are not the FunDEM application logo. The latter retains its own
-artwork and provenance described in README.md.
+LS Geometry, LS Particle Templates and LS Particle Instances share `block.svg`
+through `UiIcon::Block`. It preserves the Cube 20 Regular previously used for
+solid instances. Sphere Templates, Sphere Particle Instances, SPH Parameters
+and SPH Block/Jet Instances share the original FunDEM `sphere.svg` through
+`UiIcon::Sphere`; that artwork is not a Microsoft Fluent asset.
+Events use the stock Animal Paw Print 20 Regular. Particle External Constraints
+use the stock Link 20 Regular. Addable collection rows stay iconless.
+
+Work Tree object glyphs draw at the common 20 logical px size; they are
+decorative, not additional actions or focus targets. Workspace artwork uses
+the same 20 logical px size inside 40 px buttons. Play/Pause glyphs serve
+Results playback; global calculation commands are text-only. OS-owned title-bar
+controls retain their system appearance. FunDEM's application logo is not a
+UI control glyph; its separate provenance is described in README.md.
 
 ## Original FunDEM control artwork
 
-The following SVGs are original FunDEM UI artwork, not Microsoft Fluent
-System Icons. They are explicit user-approved exceptions to the shared
-Fluent Regular icon family, retaining the shared monochrome palette and
-toolbar control dimensions.
+The following SVGs use approved original FunDEM UI artwork through the shared
+vector registry. The Render View set retains the neutral palette, gray face
+fills and common control dimensions.
 
 | Local asset | Artwork |
 | --- | --- |
-| axes.svg | Three plain coordinate-axis strokes sharing one origin, without arrowheads or labels |
-| grid.svg | Four straight strokes forming a simple hash grid, without an outer frame |
-| step.svg | Straight right arrow and vertical stop bar from FunDEMSoftware |
-| reset.svg | Cubic reset loop and return arrow from FunDEMSoftware |
+| fit.svg, fit-selection.svg | Distinct original CAD framing glyphs from the approved toolbar preview |
+| axes.svg | Original CAD glyph for the World axes toggle |
+| sphere.svg | One circle and a short lower-right inner circular arc; 20-unit view box, 1-unit strokes and rounded arc endpoints |
+| reset-camera.svg | Circular reset arrow |
+| view-isometric.svg | Shared isometric cube with gray face fills |
+| view-front.svg, view-back.svg, view-left.svg, view-right.svg, view-top.svg, view-bottom.svg | One fixed cube outline with a highlighted visible or hidden face; hidden-face views use two short dashed edges |
+| orthographic.svg | Parallel projection outline with neutral gray fills |
+| grid-xy.svg | Horizontal 2 x 2 rhombus used for the SPH Domain |
 | bonds.svg | User-defined three-cell honeycomb: three hollow hexagons sharing edges, two above and one below; 24-unit view box and neutral #212121 strokes |
 
-Axes and Grid use a 20-unit view box and a 1.5-unit stroke to match the displayed
-optical weight of the adjacent action glyphs. They retain scalable SVG paths and
-share the common 16 x 16 logical-pixel toolbar icon size, including normal
-high-DPI scaling. Their checked states use the common toolbar-toggle
-background, not alternate glyphs.
+All twelve Render View icons come from the approved original FunDEM CAD
+preview. They use 24-unit view boxes, 1.5-unit outlines and gray face fills
+expressed through SVG opacity. English names appear in shared tooltips and
+accessibility. The set reuses the 16 px glyph, 28 px button, 2 px internal gap
+and DPI-aware renderer.
 
-Step and Reset preserve the exact vector geometry of
-the historical `FunDEMSoftware/studio/studioControls.cpp`, function `drawInterfaceSymbol`,
-cases `singleStep` and `reset`. Their 24-unit view boxes keep
-the original coordinates and round strokes: 2 units for Step and
-1.8 units for Reset. They are scalable SVG ports, not screenshots or redrawn
-Fluent assets. They use the same shared 16 x 16 logical-pixel registry icons
-and shared 28 px-high solver buttons with caption-measured widths. Their selection does
-not change the separate workspace-navigation icons.
-The historical path records artwork provenance; it is not a current source dependency.
+Sphere is original interface artwork created for the approved design, without
+an external reference-image dependency. Its source is reused directly across
+Sphere and SPH objects rather than maintaining a separate asset for each use.
+
+World axes uses the same 24-unit view box and 1.5-unit stroke as the current toolbar
+set. Its scalable SVG paths retain the shared 16 px icon slot and DPI scaling.
+Toolbar toggles use the common selected background with the same glyph.
 
 ## Pinned domain-asset sources
 
-The six assets below are byte-for-byte copies from upstream commit
+The assets below are byte-for-byte copies from upstream commit
 `83b26348c811f072429427ff48362238656524fe`. Paths are relative to the official
 [Microsoft Fluent System Icons repository](https://github.com/microsoft/fluentui-system-icons/tree/83b26348c811f072429427ff48362238656524fe).
-Their original view boxes, paths and optical weights are unchanged; only local
-filenames select their established FunDEM registry entries.
+Their original view boxes, paths and optical weights are unchanged.
 
 | Local asset | Upstream path | SHA-256 of original SVG bytes |
 | --- | --- | --- |
-| events.svg | `assets/Folder Open/SVG/ic_fluent_folder_open_20_regular.svg` | `c5f8b2db9af20a454c1f05ce6eda4b21c99f1b8677b14b6d7d07d5817140a487` |
-| geometry.svg | `assets/Shapes/SVG/ic_fluent_shapes_20_regular.svg` | `2d244aa8e470790e351518ada676508e0278242880563d235e69720cee951c93` |
-| templates.svg | `assets/Grid Circles/SVG/ic_fluent_grid_circles_24_regular.svg` | `57eb842ec75bd32de3825c1eb114a653de0956cd0d70129f4b71daf960676d7f` |
-| ls-particle-templates.svg | `assets/Cube Multiple/SVG/ic_fluent_cube_multiple_20_regular.svg` | `1bd7e44f7b8a2ab13488c234933ae9cec153f44ff942763fff50f66febfb7849` |
-| fluid.svg | `assets/Fluid/SVG/ic_fluent_fluid_20_regular.svg` | `bca56b461f57c4d34dfe13b48b26d8a8df388390fee1d32d76b7e98b1aad9b4c` |
+| block.svg | `assets/Cube/SVG/ic_fluent_cube_20_regular.svg` | `b093bde5db589527c58f35d0a472c808489ec7795bf5201c22df5e9119064b5d` |
+| events.svg | `assets/Animal Paw Print/SVG/ic_fluent_animal_paw_print_20_regular.svg` | `8e678f0262afd841fa447a66205c9c5b8a27b895f8a0d69d9a525a170bb9dda0` |
 | particle-external-constraints.svg | `assets/Link/SVG/ic_fluent_link_20_regular.svg` | `82b1fa623cc2d9c7a757b747ff706e62899ba160c575093ddfb1f38481541bc3` |
 
 The pinned upstream [LICENSE](https://github.com/microsoft/fluentui-system-icons/blob/83b26348c811f072429427ff48362238656524fe/LICENSE)
 is reproduced below. Its original file-byte SHA-256 is
 `69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f`.
 The MIT notice covers the listed Microsoft assets, not original FunDEM control
-artwork, Lucide-derived actions or the application logo.
+artwork or the application logo.
 
 The shared DPI-aware renderer retains the common 20 logical-pixel object slot,
 87.5% ink envelope and neutral enabled/disabled colors. Render and transport
 glyphs remain 16 px, Add remains 14 px in a 24 px target, workspace glyphs remain
-20 px in 40 px targets, and tree rows remain 28 px. No source path is restroked
-to change those presentation metrics. Existing iconless Results nodes remain
-iconless.
+20 px in 40 px targets, and tree rows remain 28 px. Existing iconless Results
+nodes remain iconless.
 
 ## MIT License
 

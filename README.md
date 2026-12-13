@@ -28,7 +28,3 @@ Choose **File → Open Project → Examples → Sphere rebound** for a first run
 Keep a `.fundem.json` project together with its required `.fundem-data` files. To reopen a run, select its `run.json` in **File → Open Results**. The workbench opens Results archives and exported State projects saved in the current desktop format.
 
 To continue a simulation from a native checkpoint, choose **File → Import State** and select the `.fstart` file produced by FunDEMGamma. A new run starts its own step and time counters at zero. Keep the original checkpoint available when reopening a saved continuation project.
-
-## Earlier releases
-
-[FunDEM 1.0.1](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/v1.0.1) remains available for the earlier desktop workflow, including its coupled SPH–DEM mode.

@@ -1,58 +1,48 @@
-# FunDEM computation core
+# FunDEMGamma computation core
 
-FunDEM 1.0 uses [FunDEMBeta](https://github.com/kaiqideng/FunDEMBeta) as its
-in-process numerical computation core. The desktop application maps accepted
-project definitions to native materials, LS geometries, particles, contact
-pairs, Bonds and solver configuration. FunDEMBeta provides geometry generation,
-signed-distance grids, applicable centroid/mass integration, contact detection,
-constitutive response, integration and coupled SPH–DEM dynamics.
+FunDEM 2.0 links the open-source [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma) core in process. FunDEMGamma
+provides DEM geometry and signed-distance fields, particle state, contact
+search and constitutive response, Bond response, and integration. The desktop
+owns project authoring, accepted Event transactions, Event-specific external
+loads and prescribed motion, and its Results archive. It runs sphere and
+Level-set DEM.
 
-The core is compiled into the application; users of a complete binary package
-do not need its source tree or a separate FunDEM core DLL. The desktop source
-remains a separate private project. The core's open-source license does not
-license all desktop source or third-party components under the same terms.
+## Build and backend selection
 
-## Core attribution and license
+The desktop CMake project uses `FUNDEM_GAMMA_SOURCE_DIR` to locate the core.
+It defaults to the sibling `FunDEMGamma` checkout. Configure
+`FUNDEM_SOFTWARE_ENABLE_CUDA=OFF` for a CPU-only desktop build. An enabled
+CUDA build provides CPU, GPU and Hybrid. CPU and Hybrid use the configured
+CPU thread count where OpenMP is available. GPU and Hybrid use one selected
+CUDA device.
 
-FunDEMBeta
+Hybrid integrates spheres on the GPU and Level-set particles on the CPU.
+Sphere–Sphere and Sphere–Level-set contacts are computed on the GPU.
+Level-set–Level-set contacts are computed on the CPU. The core manages
+the required transfers and combines the contact contributions.
 
-Copyright 2026 Kaiqi Deng
+## Native checkpoint and workbench archive
 
-This product includes software developed by Kaiqi Deng and FunDEM contributors.
+An HDF5-enabled build exposes **File > Import State** for a compatible
+FunDEMGamma `.fstart` checkpoint. The desktop calls
+`DEMSolver::loadFastStart()` on a fresh solver. It binds the restored
+particle, material, geometry and Bond rows to the project before preparing the
+first continuation Event. The core restores the domain bounds and periodic
+axes together with the contact histories. The new solver starts at step and
+time zero, and initialization computes the first-half-kick loads and captures
+the initial frame. The desktop applies one shared domain for all Events in
+Run Preparation. The application keeps the checkpoint unchanged.
 
-FunDEMBeta is supplied under **Apache License 2.0**. An unmodified copy of its license and
-NOTICE is provided in [licenses/FunDEMBeta-LICENSE.txt](licenses/FunDEMBeta-LICENSE.txt)
-and [licenses/FunDEMBeta-NOTICE.txt](licenses/FunDEMBeta-NOTICE.txt).
-Preserve those files with distributions. The upstream license and notices govern the core.
+Use `FUNDEM_SOFTWARE_HDF5_ROOT` to select a compatible thread-safe shared
+HDF5 C SDK. Set `FUNDEM_SOFTWARE_REQUIRE_FAST_START=ON` to make the native
+checkpoint capability a configure-time requirement.
 
-## Backend and output boundaries
+The desktop Results archive indexes the frames used by Animation, Plot and
+object state workbook export. **Export State Project** copies a complete frame into a
+workbench project for visual inspection. Native continuation uses the
+FunDEMGamma checkpoint.
 
-CPU is the default. A CUDA-enabled application can also select GPU and Hybrid;
-Hybrid places Sphere/SPH dynamics on GPU and LS dynamics on CPU. Using
-GPU or Hybrid requires a compatible NVIDIA device and driver, not a
-locally installed compilation toolkit; CPU execution remains available without
-an NVIDIA GPU. Each binary's packaged runtime profile and hardware test record
-define its device coverage.
-
-The desktop currently records native result archives without VTU or energy DAT
-output. Results plots read those saved records; they do not enable additional
-core file outputs or recalculate interactions. Exact solver restart from a
-rendered/recorded frame is not provided by the desktop DAT interchange workflow.
-
-The external event-local periodic-boundary service supplements Sphere/LS seam
-contacts and supplies SPH minimum-image neighbor displacements. Native contact
-and SPH laws remain authoritative; combined solid pairs are evaluated once and
-no ghost mass is introduced. SPH internal positions stay continuous while saved
-and displayed observations wrap into the configured domain. The service supports
-CPU, GPU and Hybrid with strict single-image support limits; periodic Bonds are
-not supported. The service does not promise arbitrary periodic shapes, walls
-or multiple-image interactions.
-
-## Core validation
-
-Use [FunDEMBeta validation](https://github.com/kaiqideng/FunDEMBeta/tree/main/validation)
-for the maintained LAMMPS, PFC and ON-DEM comparison inputs, reports and scope.
-Each case's `REPORT.md` is the current presentation; `HISTORICAL-*` records
-retain original evidence. Execution records identify the solver revision, inputs
-and physical-validation scope. No duplicate report ZIP is distributed by the
-desktop repository.
+See the [user manual](USER_MANUAL.md) for the desktop workflow and the
+[validation index](validation/) for numerical comparisons. The releases include
+the upstream [FunDEMGamma license](licenses/FunDEMGamma-LICENSE.txt) and
+[copyright notice](licenses/FunDEMGamma-COPYRIGHT.txt).

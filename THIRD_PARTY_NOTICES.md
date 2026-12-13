@@ -1,27 +1,21 @@
-# FunDEM 1.0 third-party notices
+# FunDEM third-party notices
 
-These notes identify the current desktop dependencies. Preserve the complete
+These notes cover the FunDEM 2.0 Windows packages. Runtime paths refer to files inside the downloaded ZIP. Preserve the complete
 vendor license texts and notices supplied with the actual binary package.
 This document is not a substitute for them or a declaration that an arbitrary
 locally assembled package is ready for redistribution.
 
-## FunDEMBeta
+## FunDEMGamma
 
-The numerical core is [FunDEMBeta](https://github.com/kaiqideng/FunDEMBeta),
-Copyright 2026 Kaiqi Deng, supplied under **Apache License 2.0**. Preserve
-[FunDEMBeta-LICENSE.txt](licenses/FunDEMBeta-LICENSE.txt) and
-[FunDEMBeta-NOTICE.txt](licenses/FunDEMBeta-NOTICE.txt).
+The numerical core is [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma). Include the original license and notices
+for the revision selected for distribution. The desktop application has its
+own source and distribution terms.
 
-Core NOTICE:
+## HDF5
 
-> FunDEMBeta
->
-> Copyright 2026 Kaiqi Deng
->
-> This product includes software developed by Kaiqi Deng and FunDEM contributors.
-
-The application source is a separate private project. The core license does
-not make the entire desktop application source publicly available.
+Windows runtime bundles with native Fast Start import dynamically link the
+HDF5 C library from The HDF Group. Each bundle includes the original copyright and license
+terms in `licenses/HDF5-LICENSE.txt` and `licenses/HDF5-LBNL-LICENSE.txt`.
 
 ## Qt 6
 
@@ -139,7 +133,7 @@ Windows H.264 MP4 export uses operating-system Media Foundation APIs; no
 FFmpeg executable or codec SDK is bundled by this implementation. The
 current non-Windows implementation explicitly reports MP4 as unavailable.
 
-The seven converted built-in examples are distributed as accepted project
+The built-in examples are distributed as accepted project
 inputs. Keep any accompanying example-asset attribution.
 
 ParaView, Blender, FEBio Studio and VS Code are workflow/design references,

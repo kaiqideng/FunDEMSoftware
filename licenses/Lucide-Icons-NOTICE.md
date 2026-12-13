@@ -1,22 +1,14 @@
-# Lucide Icons attribution
+# Historical Lucide Icons attribution
 
-The following shared Render View action assets are based on Lucide Icons,
-not Microsoft Fluent System Icons.
-
-| Local asset | Upstream icon | Local adaptation |
-| --- | --- | --- |
-| `fit.svg` | `maximize-2` | 24-unit view box; stroke width 1.75; neutral monochrome color. |
-| `fit-selection.svg` | `focus` | 24-unit view box; stroke width 1.75; center-circle radius 4; neutral monochrome color. |
+Earlier Render View Fit assets used Lucide `maximize-2` and `focus`.
+The current `fit.svg` and `fit-selection.svg` are original FunDEM CAD artwork
+from the approved toolbar preview, alongside the other toolbar glyphs.
+This file retains the earlier attribution and ISC text for historical bundles.
 
 Source: [Lucide repository](https://github.com/lucide-icons/lucide).
-Upstream paths: `icons/maximize-2.svg`, `icons/focus.svg`.
-License checked against the [official LICENSE](https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE)
-on 2026-11-10. Neither icon is in that LICENSE's appended Feather-derived
-icon list; the ISC notice below applies to these two assets.
-
-Both icons use the existing shared DPI-aware vector renderer, common logical
-icon slots and button metrics. Their notice applies to these two assets and
-adaptations; Microsoft glyphs and original FunDEM artwork retain their own notices.
+Earlier upstream paths: `icons/maximize-2.svg`, `icons/focus.svg`.
+The retained notice records the [official LICENSE](https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE)
+reference checked on 2026-11-10.
 
 ## ISC License
 
