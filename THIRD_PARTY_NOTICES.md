@@ -1,15 +1,22 @@
 # FunDEM third-party notices
 
-These notes cover the FunDEM 2.0 Windows packages. Runtime paths refer to files inside the downloaded ZIP. Preserve the complete
+These notes identify the current desktop dependencies. Preserve the complete
 vendor license texts and notices supplied with the actual binary package.
 This document is not a substitute for them or a declaration that an arbitrary
 locally assembled package is ready for redistribution.
 
 ## FunDEMGamma
 
-The numerical core is [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma). Include the original license and notices
+The numerical core is FunDEMGamma. Include the original license and notices
 for the revision selected for distribution. The desktop application has its
 own source and distribution terms.
+
+## Irregular sand packing
+
+The sand example uses a transformed grain surface and signed-distance
+samples from the [GeoTaichi granular assembly example](https://github.com/Yihao-Shi/GeoTaichi/tree/6cae5a6998c4f0be9f59b5615bf2e26857df824f/examples/dem/LevelSet/GranularAssemble/test2).
+See the [upstream repository license](https://github.com/Yihao-Shi/GeoTaichi/blob/6cae5a6998c4f0be9f59b5615bf2e26857df824f/LICENSE).
+The initial positions and orientations come from a separate reconstructed packing.
 
 ## HDF5
 
@@ -78,7 +85,7 @@ SOFTWARE.
 ## Historical Lucide Icons attribution
 
 Earlier Render View Fit assets used Lucide `maximize-2` and `focus`.
-The current sixteen toolbar glyphs, including **Fit scene** and **Fit selection**,
+The current fourteen toolbar glyphs, including **Fit scene** and **Fit selection**,
 use original FunDEM CAD artwork from the approved preview.
 The retained `licenses/Lucide-Icons-NOTICE.md` and ISC text below document
 earlier bundles. Source: [Lucide Icons](https://github.com/lucide-icons/lucide);

@@ -8,6 +8,13 @@ Under **Setup**, create **Particle Materials**, **Level-set Particle Geometries*
 
 Under **Bond Materials**, set the numeric coefficients in **Property**. Open **Configuration** to switch on **Fracture** or **Stiffness softening**. Turning on softening also enables fracture. Turning off fracture clears softening.
 
+Under **File → Open Project**, choose **Small-scale Examples** (5),
+**Medium-scale Examples** (5) or **Large-scale Examples** (4).
+Each project opens as an editable copy. Start with **Sphere rebound** in
+the small group or **Brazil nut segregation** in the medium group.
+See the [example guide](EXAMPLE_GUIDE.md) for particle counts, event
+timing and recording intervals.
+
 ## Run events
 
 In **Simulation**, add an Event and add its particle instances. A Packing instance reuses the selected Packing. Choose **Single Level-set Particle...** to place a particle from a geometry and particle material. Set its position, orientation, initial velocity and initial angular velocity in the same form.
@@ -19,6 +26,14 @@ Open **Simulation → Run Preparation** to set the compute mode and project-wide
 In **Run Preparation > Boundary**, choose **Default** for a nonperiodic box based on the initial bounds of all particles, including particles introduced later. Choose **Custom** to enter the world-space minimum and maximum corners and enable periodicity independently on X, Y and Z. These settings apply to all Events. On each enabled axis, the period must exceed twice the maximum contact search reach. Use a nonperiodic domain for projects with Bonds. Add wall geometry to model a physical enclosure.
 
 Submit the Events in order. Run Preparation stays editable after submission. Click **Run** to check and use the current settings. The settings lock when execution starts. **Pause** preserves progress within the session. **Reset** stops any active calculation, preserves saved results and unlocks Run Preparation.
+
+Project data and recorded frames use streaming compression with 64-bit
+lengths for large payloads. Both compressed files and their original data
+can exceed 4 GiB. Use the current application to reopen large recordings.
+Earlier projects and recordings remain readable. Allow room for decoded
+particles, contacts and histories in RAM and for temporary files on disk.
+A longer output interval reduces the number of frames saved. It leaves the
+data in each frame unchanged.
 
 FunDEM records Step 0 after the solver first initializes. Later frames are
 recorded at cumulative step multiples of the output interval across all
@@ -41,6 +56,8 @@ run-.../
 
 In **File > Open Results...**, select the folder containing `run.json`. In an export dialog, enter the **File name** without its extension. FunDEM adds the extension for the selected format and creates the category folder as needed. Set the project's output directory in **Simulation > Run Preparation**. For a compatible flat archive, exports go to `exports/<archive-name>/` beside the recording folder. Keep the run folder together when moving its recordings and exports.
 
+Before writing, each export opens a confirmation with the full destination and data size. Compressed formats show an estimate. If the file exists, use **Replace** in the same confirmation.
+
 **Save Project As** and import commands still use file pickers. Exporting the State workbook for an authored Particle Instance in **Simulation** uses `exports/state/` under the project's configured output directory.
 
 Use **Results** to play recorded frames and plot values from the same recording. Use **Go to…** to open **Go to Recorded Frame** and find the frame nearest a step or time. The dialog shows the matched frame, step and time. A tie selects the earlier recording. Select a Particle Instance, Contact pair or Bond and click **Export** in Information to save the current frame as `<frame number>-<object name>.xlsx` under the run’s `exports/state` directory. Particle numbers start at 0 within each instance.
@@ -49,11 +66,32 @@ Expand **Animation → Contacts** and select the pair directly by its two instan
 
 Use **File > Save Analysis Settings** or **Load Analysis Settings** to reuse a recording’s camera, display, legend, filters and Plot definitions. Use **Reload** to recalculate a restored Plot. The File menu exports **Video (MP4)**, **Image (PNG)**, **Particle Instance (DAT)** and **State Project**. In Simulation, a Particle Instance’s **Export** action saves its authored initial state with frame number 0.
 
-In any workspace, turn on **World axes** in the Render View toolbar to replace the lower-left orientation triad with signed X, Y and Z axes graduated in meters. Turn it off to restore the triad.
+In any workspace, use **X-axis ruler**, **Y-axis ruler** and **Z-axis ruler** in the Render View toolbar to show any combination of axes. Each ruler measures signed distances in meters from the world origin. Tick spacing adjusts as you zoom. Turn all three off to restore the lower-left orientation triad.
+
+**Save Analysis Settings** remembers which rulers are on. Exported PNG images and MP4 videos include the same rulers or orientation triad.
 
 Use **File > Export State Project...** to save one complete recorded frame, including every Particle Instance and its Contacts and Bonds. Choose the frame and enter the file name. **Export Particle Instance (DAT)** keeps its separate one-instance workflow.
 
 The workbench opens Results archives and State projects saved in the current desktop format. Open a State project's `.fundem.json` file with **File > Open Project** to inspect its snapshot, and keep its companion data files together.
+
+### Edit several animation objects
+
+Select rows in **Results → Animation** within **Particle Instances**, **Bonds** or
+**Contacts**. Use Ctrl-click to toggle individual rows, Shift-click for a range,
+or Ctrl+A with the tree focused to select the current category. A plain click
+starts a new selection. Ctrl-click and Shift-click across categories leave the
+previous selection intact.
+
+**Information** shows the number of selected objects and their combined count
+in the displayed frame. Select one object to export its workbook. **Display**
+offers the options common to the selection. **Mixed** indicates different
+values. Changing one field leaves each object's other settings intact. A single
+**Undo** restores the previous values for all selected objects.
+
+Use a category checkbox to show or hide all its objects. A partial check means
+some are visible. Clicking it shows the whole category. A selected row's
+checkbox applies to the selection. An unselected row's checkbox affects only
+that row. Visibility stays independent of opacity and the other categories.
 
 ## Continue from a State
 

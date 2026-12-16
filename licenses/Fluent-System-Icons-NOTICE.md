@@ -36,7 +36,7 @@ expansion and submenu chevrons, and explicitly enabled parameter help.
 Standard checkbox controls use Qt Fusion's original 16 px indicators; no
 duplicate Checkbox SVG assets are bundled or used to redraw checkboxes.
 The active Box Edit, Calculator and Data Histogram workspace assets are stock
-SVGs from the same commit. All sixteen Render View action glyphs, including
+SVGs from the same commit. All fourteen Render View action glyphs, including
 Fit scene and Fit selection, use original FunDEM CAD artwork. The retained
 `licenses/Lucide-Icons-NOTICE.md` records historical attribution for earlier
 Fit assets.
@@ -65,7 +65,7 @@ fills and common control dimensions.
 | Local asset | Artwork |
 | --- | --- |
 | fit.svg, fit-selection.svg | Distinct original CAD framing glyphs from the approved toolbar preview |
-| axes.svg | Original CAD glyph for the World axes toggle |
+| axis-ruler-x.svg, axis-ruler-y.svg, axis-ruler-z.svg | Original FunDEM ruler glyphs with arrowheads, graduations and axis letters drawn as paths |
 | sphere.svg | One circle and a short lower-right inner circular arc; 20-unit view box, 1-unit strokes and rounded arc endpoints |
 | reset-camera.svg | Circular reset arrow |
 | view-isometric.svg | Shared isometric cube with gray face fills |
@@ -74,7 +74,7 @@ fills and common control dimensions.
 | grid-xy.svg | Horizontal 2 x 2 rhombus used for the SPH Domain |
 | bonds.svg | User-defined three-cell honeycomb: three hollow hexagons sharing edges, two above and one below; 24-unit view box and neutral #212121 strokes |
 
-All twelve Render View icons come from the approved original FunDEM CAD
+All fourteen Render View icons come from the approved original FunDEM CAD
 preview. They use 24-unit view boxes, 1.5-unit outlines and gray face fills
 expressed through SVG opacity. English names appear in shared tooltips and
 accessibility. The set reuses the 16 px glyph, 28 px button, 2 px internal gap
@@ -84,8 +84,8 @@ Sphere is original interface artwork created for the approved design, without
 an external reference-image dependency. Its source is reused directly across
 Sphere and SPH objects rather than maintaining a separate asset for each use.
 
-World axes uses the same 24-unit view box and 1.5-unit stroke as the current toolbar
-set. Its scalable SVG paths retain the shared 16 px icon slot and DPI scaling.
+The three ruler glyphs use a 24-unit view box, 1.5-unit graduated arrows
+and 1.7-unit axis letters. They retain the shared 16 px slot and DPI scaling.
 Toolbar toggles use the common selected background with the same glyph.
 
 ## Pinned domain-asset sources

@@ -1,6 +1,6 @@
 # FunDEM 2.0 Examples
 
-Open **File → Open Project → Examples → Sphere rebound** to try a complete
+Open **File → Open Project → Small-scale Examples → Sphere rebound** to try a complete
 run with one sphere and one fixed floor. Each opening creates an independent,
 editable copy. Use **File → Save Project As...** to keep the copy in a folder
 you choose.
@@ -22,7 +22,7 @@ The sphere starts from rest with its center at 0.500 m above a horizontal
 floor at z = 0. It reaches the floor at about 0.32 s and rebounds to a
 center height near 0.50 m at about 0.64 s. The reference CPU run records
 0.49996 m at 0.640 s. The tutorial's soft linear contact spring allows visible
-overlap with the floor during impact. The calculation runs for 3 s.
+overlap with the floor during impact. The calculation runs for 2 s and records one replay frame every 0.05 s. The run records the sphere’s kinetic energy at every integration step, including step zero. At the completed Drop Event, **Results** opens the **Kinetic energy** Plot.
 
 | Setting | Value |
 | --- | ---: |
@@ -33,89 +33,193 @@ overlap with the floor during impact. The calculation runs for 3 s.
 | Coefficient of restitution | 1 |
 | Contact damping and friction | 0 |
 | Integration step | 0.0001 s |
-| Duration | 30,000 steps (3 s) |
-| Output interval | 50 steps (0.005 s) |
+| Duration | 20,000 steps (2 s) |
+| Replay output interval | 500 steps (0.05 s) |
+| Kinetic energy interval | 1 step (0.0001 s) |
 
-## Other examples
+## Large-scale examples
 
-The same **Run Preparation → Submit → Run** sequence applies to the
-other built-in projects. For multi-Event projects, submit through the Event
-you want to reach. The project-wide **Output interval (steps)** sets the
-shared recording cadence across all Events. After Step 0, frames are
-saved at positive cumulative step multiples of the interval. GPU and Hybrid require a
-CUDA-enabled build and a compatible device.
+Choose **File → Open Project → Large-scale Examples**. Save the working
+copy on a drive with space for the recording. All four projects start with
+four CPU threads. To use a CUDA build, select **GPU** and a device under
+**Simulation → Run Preparation**. Submit through the last Event. For a
+short startup check, choose a 10-step run budget before selecting **Run**.
+The first recorded frame is at step zero. The next scheduled frame appears
+after the interval below.
 
-| Example | Main feature |
-| --- | --- |
-| [Gömböc self-righting](#gömböc-self-righting) | A single level-set body settles under gravity |
-| Interlocked chain | Contact between interlocking Level-set links with Global damping of 0.01 on the mobile links |
-| [Cloth twist between two rods](#cloth-twist-between-two-rods) | A bonded sheet twists as one rod rotates |
-| Brazil nut segregation | Particle segregation |
-| Superellipsoid mixing drum | Mixing of nonspherical particles |
-| [Uniaxial compression](#uniaxial-compression) | Bonded cylinder loaded between rigid platens |
-| [Three-point bending](#three-point-bending) | Notched bonded beam on two support rollers |
+| Project | Moving particles | Duration | Time step | Steps per frame | Frames including step zero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Silo discharge | 300,000 | 2 s | 4 µs | 12,500 | 41 |
+| Irregular sand packing | 100,000 | 3 s | 100 µs | 500 | 61 |
+| Rock avalanche | 50,000 | 4 s | 25 µs | 2,000 | 81 |
+| Pellet percolation in a coke bed | 67,405 | 11 s | 10 µs | 5,000 | 221 |
 
-## Cloth twist between two rods
+Each row excludes walls and actuators. The recording cadence is 20 frames
+per simulated second. Contact counts and memory use can rise significantly
+as particles settle. In Results, adjust wall opacity to see the interior.
 
-A sheet of 41,600 bonded spheres is attached to two level-set rods. The
-**Twist 2.01 turns** Event holds the left rod fixed and rotates the right
-rod over 0.5 s. **Hold both rods** fixes the rods in their final poses
-for another 2.5 s while the sheet responds. Submit both Events to run
-the full 3 s. The time step is 50 µs and the project records a frame
-every 500 steps (0.025 s), for 121 frames including step zero.
+### Silo discharge
 
-This project selects GPU execution. On a CPU-only build, select CPU in
-**Run Preparation**. Use **Results** to inspect the sheet and its Bonds.
+Six colored layers of 50,000 spheres settle for 0.25 s. The slide gate
+opens over 0.05 s. Watch which layers reach the receiving bin first over
+the next 1.7 s. The adapted benchmark uses a 125 mm barrel diameter and
+200 mm overall silo height, half the corresponding dimensions in
+[Berger, Section 11.2, Table 11.3](https://rbberger.github.io/assets/files/phd_dissertation.pdf#page=156).
+The outlet remains 40 mm across and the grains are 1.4 mm in diameter.
+The population and integration step differ from the original benchmark.
 
-## Uniaxial compression
+### Irregular sand packing
 
-The built-in **Sphere Packings → Compacted specimen** generator creates a
-24 mm diameter by 40 mm tall cylinder from spheres with radii of 1.75–2.25 mm.
-The bottom platen is fixed. The top platen moves down at 1 mm/s for 3 s.
-Both platens are individual rigid Level-set particles. The specimen uses
-beam Bonds with fracture and stiffness softening enabled.
+One grain geometry supplies 127 surface nodes per particle. The model
+uses a reconstructed initial packing and the sand geometry from the
+[GeoTaichi granular assembly example](https://github.com/Yihao-Shi/GeoTaichi/tree/6cae5a6998c4f0be9f59b5615bf2e26857df824f/examples/dem/LevelSet/GranularAssemble/test2).
+The six wall planes enclose a 15 × 7.5 × 30 m volume. Plot mean vertical
+position and kinetic energy over the settling interval. The imported
+grains and wall fields are included with the project.
 
-In **Results**, add a **Uniaxial compression** plot and a curve. Select
-**Specimen**, **Upper platen**, and **Lower platen**. Set the loading axis
-to Z, the initial height to 0.040 m, the nominal cross-sectional area to
-0.000452389 m², and the time range to 0–3 s. Use the average of the two
-platen reactions to plot nominal compressive stress against strain.
+### Rock avalanche
 
-## Three-point bending
+Ten bands of 5,000 irregular particles descend a 45° chute onto a 6.5 m
+horizontal bed. Each band has its own shape and initial color. Follow
+their order at the slope transition and the final spread along X. This
+idealized channel illustrates gravity-driven motion on a change of slope.
 
-The same generator creates an 80 × 18 × 22 mm beam with a 5 mm wide ×
-5.5 mm deep notch through the width at midspan. Two fixed support rollers
-are spaced 60 mm apart. The loading roller moves down at 0.7 mm/s for
-3 s. The Bond generator skips connections through the notch.
+### Pellet percolation in a coke bed
 
-In **Results**, add a **Three-point bending** plot and a curve. Select
-**Specimen**, **Loading roller**, **Left support**, and **Right support**.
-Set the loading axis to Z and the time range to 0–3 s. The curve shows
-the loading roller reaction against its travel relative to the supports.
+First settle 1,111 irregular coke particles in nine shapes for 0.5 s.
+The second Event adds 66,294 spherical pellets, 3 mm in diameter, and
+allows another 0.5 s of settling. The bottom plate and end wall then
+move 200 mm over 10 s. Follow the pellets near the moving wall. The
+20 mm/s speed accelerates this demonstration relative to the 1, 2 and
+4 mm/s cases in [Yu and Saxén (2012)](https://doi.org/10.2355/isijinternational.52.788).
+This is a 1.1 million step run. Allow for a long calculation even on a GPU.
 
-Both tests use a 25 µs time step and save every 20 ms. Their material
-parameters are intended for demonstration.
+## Medium-scale examples
 
-## Gömböc self-righting
+Open these five cases from **File → Open Project → Medium-scale Examples**.
+Submit through the last Event to run the full sequence. All five cases record
+one frame every 0.05 s of simulated time. Choose 20 fps and 1x speed in
+**Export Video (MP4)** to match the recording cadence.
 
-The Level-set **Ceramic/Wall** Contact Material Pair governs the Gömböc
-and floor. It transfers the MercuryDPM driver's linear contact parameters
-to FunDEMGamma's level-set law. Its mesh, initial pose and `1 × 10⁻⁴ s` time step
-are preserved. In the reference run, the first contact occurred at step 740
-(0.074 s). One surface node was active, with area
-`A_ref = 3.8971149895 × 10⁻⁵ m²`.
+- **Dry granular column collapse** uses 29,335 mobile glass spheres of
+  5 mm diameter, fixed rough-bed spheres and an upward-moving gate.
+  The solver settles the bed for 1 s, raises the gate and follows the flow
+  for 2 s from the start of gate motion. Use the gate start as the time
+  origin and the profile 5 mm above the rough-bed datum to compare runout
+  with the experiment. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
+- **Sphere–cylinder drum mixing** uses 11,000 spheres and 11,000 Level-set
+  particles representing cylinders of aspect ratio 1. The 700 mm drum
+  rotates at 45 rpm for 30 s. Use a 36 mm sampling grid and the source's
+  count-weighted Lacey index for a comparison with Figure 9.
+  [Jiang et al., 2023](https://doi.org/10.1016/j.powtec.2023.118653)
+- **Steel–wood drum segregation** follows the loading and rotation of
+  [Maione et al., Test A](https://doi.org/10.1016/j.powtec.2016.10.073).
+  The closed drum has a 120 mm bore and a 135 mm internal length.
+  The drum stays fixed while 520 wood pellets settle for 1 s. At 1 s the
+  project adds 1,516 steel spheres above the wood and allows another 1 s
+  for settling. Both durations are modeling choices.
+  The wood pellets are 6 mm in diameter and 12 mm long. Each uses one
+  Level-set geometry in place of the paper's three-sphere model. The steel
+  spheres are 5.4 mm in diameter. The two charges are approximately 0.2 kg
+  and 1 kg, respectively.
+  At 2 s the drum starts rotating at 30 rpm for 16 s (eight turns).
+  The example uses eight CPU threads, a 25 µs step and 20 frames per second.
+  Project times 2, 3, 4 and 18 s correspond to 0, 1, 2 and 16 s of rotation.
+  Compare the bottom and end views at those times and the final top view with
+  [Figures 2.22–2.23](https://docnum.univ-lorraine.fr/public/DDOC_T_2017_0088_MAIONE.pdf#page=115).
+  Look for wood near both ends and steel near the center. The initial
+  positions and Level-set contact stiffnesses are model approximations.
 
-| Parameter | MercuryDPM | FunDEMGamma example |
-| --- | ---: | ---: |
-| Normal stiffness | 1.0 × 10⁶ N/m | 2.56 × 10¹⁰ N/m³ |
-| Sliding stiffness | 5.0 × 10⁵ N/m | 1.28 × 10¹⁰ N/m³ |
-| Normal dashpot | 30 N·s/m | 30 N·s/m |
-| Sliding dashpot | 0 N·s/m | 30 N·s/m |
-| Sliding friction coefficient | 0.6 | 0.6 |
+### Brazil nut segregation
 
-The level-set stiffnesses approximate the source stiffnesses divided by
-`A_ref`. The Ceramic/Wall pair stores a restitution coefficient of 0.6
-and uses the two specified dashpot coefficients. The area conversion
-uses the reference contact. The active-node area can change in later steps. Full-trajectory
-agreement with MercuryDPM remains unverified.
-[MercuryDPM Gömböc driver](https://bitbucket.org/mercurydpm/mercurydpm/src/02e8468643b2700c75f4048a0d649faa9c22df7e/Drivers/Clump/Gomboc/Gomboc.cpp#lines-127:142).
+Open **Brazil nut segregation** and submit through **Shake**. The first
+three Events add the lower bed, the nut and the upper bed. At 1.2 s the box
+starts vibrating vertically at 20 Hz with a 4 mm displacement amplitude.
+The run ends at 8 s. The 10 µs time step and 5,000-step output interval
+give 161 frames including step zero.
+
+In **Results**, plot the Z position of **Nut** and the mean Z position
+of **Upper bed**. The recording samples the same phase of each vibration
+cycle. To resolve the box motion within a cycle, reduce the output interval
+before running.
+
+### Elastic sheet twisting
+
+Choose **Elastic sheet twisting (720°)** to see a sheet fold against
+itself. A single square layer of 371 × 186 spheres (2 mm diameter)
+connects two rigid Level-set rods. The left rod stays fixed. The project
+uses GPU execution by default. For a CPU-only build, choose **CPU** in
+**Run Preparation** before running.
+
+| Event | Time (s) | Motion of the right rod |
+| --- | ---: | --- |
+| Pre-stretch 10% | 0–0.5 | Move 74 mm along X |
+| Twist 720 deg | 0.5–8.5 | Rotate twice about X at 90°/s |
+| Hold both rods | 8.5–9 | Stay fixed |
+
+Submit through **Hold both rods** to run all 900,000 steps at 10 µs per
+step. The 5,000-step interval gives 181 frames including step zero.
+In **Results**, look along the X axis. Pause at 2.5, 4.5, 6.5 and 8.5 s
+for 180°, 360°, 540° and 720°. Step through the frames near 5.2 s to
+see the stacked layers bend into a second fold. Allow several gigabytes of
+disk space for a full recording.
+
+## Small-scale examples
+
+Open these five projects from **File → Open Project → Small-scale Examples**.
+Use **Run Preparation → Submit → Run** to compute a case.
+
+| Example | Duration | Time step (s) | Output interval (steps) |
+| --- | ---: | ---: | ---: |
+| Sphere rebound | 2 s | 0.0001 | 500 |
+| Blocks on three inclines | 1.5 s | 0.00005 | 200 |
+| Interlocked chain | 3 s | 0.00002 | 2,500 |
+| [Gömböc self-righting](#gömböc-self-righting) | 60 s | 0.0001 | 500 |
+| Newton’s cradle | 3 s | 0.00001 | 1,000 |
+
+### Blocks on three inclines
+
+Three identical level-set blocks start at rest, each 0.12 m from the high
+end of its ramp, measured along the slope. The blue, green and orange
+blocks share the same geometry and material. Only the slope angle differs.
+
+The sliding friction coefficient of 0.30 gives an ideal Coulomb threshold
+of about 16.7°. The 12° block should stay near its starting point. The
+18° block should slide more slowly than the 20° block. In **Results**,
+compare each slider's displacement from its own starting position.
+The initial world positions differ because each ramp has a different tilt.
+
+### Interlocked chain
+
+Two fixed end links support nine moving Level-set links in alternating
+orientations. Inspect the middle link's Z position as the chain settles
+with Global damping of 0.01 on the moving links.
+
+### Newton’s cradle
+
+Five equal steel spheres have a 12.5 mm radius and hang from fixed pivots.
+The 300 mm suspension Bonds carry axial force with stiffness 10,000 N/m.
+The left sphere starts at rest 15° away from vertical. In **Results**,
+enable the five suspension Bonds in the Animation tree. Compare the X velocity of the leftmost and rightmost spheres to see the
+transfer at impact. An ideal pendulum of this length has a period of
+about 1.10 s.
+
+### Gömböc self-righting
+
+The Level-set **Ceramic/Wall** pair uses a restitution coefficient of 0.6
+to determine contact damping. The body starts at orientation
+`(125°, 65°, 0°)` with its center at `(0, 0, 0.0648492465166) m` and zero
+linear and angular velocities. The lowest surface node touches the floor.
+
+| Setting | Value |
+| --- | ---: |
+| Normal stiffness per unit area | 2.56 × 10¹⁰ N/m³ |
+| Sliding stiffness per unit area | 1.28 × 10¹⁰ N/m³ |
+| Sliding friction coefficient | 0.6 |
+| Restitution coefficient | 0.6 |
+| Integration step | 0.0001 s |
+| Duration | 600,000 steps (60 s) |
+| Output interval | 500 steps (0.05 s) |
+
+The level-set stiffnesses use the contact-area conversion from the
+[MercuryDPM Gömböc reference](https://bitbucket.org/mercurydpm/mercurydpm/src/02e8468643b2700c75f4048a0d649faa9c22df7e/Drivers/Clump/Gomboc/Gomboc.cpp#lines-127:142).
