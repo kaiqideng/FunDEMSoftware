@@ -17,7 +17,9 @@ Check the downloaded ZIP against [SHA256SUMS.txt](https://github.com/kaiqideng/F
 
 ### [FunDEMSPH 0.1.0](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/sph-v0.1.0)
 
-[Download the CPU package](https://github.com/kaiqideng/FunDEMSoftware/releases/download/sph-v0.1.0/FunDEMSPH-Windows-x64.zip) and check it against [SHA256SUMS.txt](https://github.com/kaiqideng/FunDEMSoftware/releases/download/sph-v0.1.0/SHA256SUMS.txt). Extract the complete ZIP, then run `Windows/FunDEMSPH.exe`. Try **Water impact on a square column** or **L-shaped block settling** to view the fluid and solid motion together.
+[Download the CPU and GPU package](https://github.com/kaiqideng/FunDEMSoftware/releases/download/sph-v0.1.0/FunDEMSPH-Windows-x64.zip) and check it against [SHA256SUMS.txt](https://github.com/kaiqideng/FunDEMSoftware/releases/download/sph-v0.1.0/SHA256SUMS.txt). Extract the complete ZIP, then run `Windows/FunDEMSPH.exe`. CPU is the default. GPU execution requires an NVIDIA GPU with compute capability 7.5 or later and a driver compatible with CUDA 12.9.
+
+Try **Water impact on a square column** or **L-shaped block settling** to view the fluid and solid motion together.
 
 ## User guides
 
@@ -46,4 +48,4 @@ To continue a simulation from a native checkpoint, choose **File → Import → 
 
 1. Configure the fluid properties and wall sampling in **Simulation → SPH Settings**, then select **Lock**.
 2. Add a **Fluid Block** for fluid initially at rest or a **Fluid Jet** for a timed circular inlet. Select **Fluid boundary** for each level-set solid that exchanges loads with the fluid.
-3. Set the time step, CPU threads, and frame interval in **Run Preparation**. Run the Event and open **Results** to inspect fluid motion, density, pressure, and wall reactions.
+3. Select CPU or GPU and set the time step and frame interval in **Simulation → Run Preparation**. Run the Event and open **Results** to inspect fluid motion, density, pressure, and wall reactions.
