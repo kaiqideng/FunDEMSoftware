@@ -31,8 +31,9 @@ Try **Water impact on a square column** or **L-shaped block settling** to view t
 ## FunDEM 2.00 workflow
 
 - In **Setup**, define particle materials and separate contact material pairs for sphere-related and level-set contacts. Create reusable sphere or level-set packings, and assign bond materials for fracture and stiffness softening.
-- In **Simulation**, place a packing or a single level-set particle, then configure events, loads, motion, and bonds. Set the shared time step, execution mode, domain, output directory, and frame interval in **Run Preparation**.
+- In **Simulation**, place a packing or a single level-set particle, then configure events, loads, motion, and bonds. Set the shared time step, execution mode, domain, and frame interval in **Run Preparation**.
 - In **Results**, replay recorded frames and use the same data for plots and exports. Inspect particles, contacts, and bonds, then export the selected object's current frame to Excel. Export plots as CSV or figures and animations as MP4.
+- Under **Plot → + → Mechanical Tests**, choose **Uniaxial compression** or **Three-point bending**. In **Animation → Legend**, expand **Advanced** to change the default SI units.
 
 ### Try an example
 
@@ -40,9 +41,11 @@ Choose **File → Examples → Small-scale Examples → Sphere rebound**. Submit
 
 ### Projects, results, and checkpoints
 
-Project data and recorded results can exceed 4 GiB. Keep a `.fundem.json` project together with its required `.fundem-data` files. To reopen a run, select its `run.json` in **File → Open Results**. The workbench opens Results archives and exported State projects saved in the current desktop format.
+Choose the project folder when creating a project. Each run creates a timestamped folder next to the project file. It contains `results/` and any `exports/` created for that run. Built-in examples use `Built-in/<example name>/` under the default project directory in **Edit → Preferences... → Projects**.
 
-To continue a simulation from a native checkpoint, choose **File → Import → Solver Checkpoint (FSTART)...** and select the `.fstart` file produced by FunDEMGamma. A new run starts its own step and time counters at zero. Keep the original checkpoint available when reopening a saved continuation project.
+Project data and recorded results can exceed 4 GiB. Keep a `.fundem.json` project together with its required `.fundem-data` files. To reopen a run, select the run folder or its `results/` subfolder in **File → Results → Open Results...**. Use **Open Results Folder** to locate the recording on screen.
+
+To continue a simulation from a native checkpoint, choose **File → Import → Solver Checkpoint (FSTART)...** and select the `.fstart` file produced by FunDEMGamma. A new run starts its own step and time counters at zero. Save the continuation project before submitting a new Event. The first save copies the checkpoint into the project’s `assets/` folder.
 
 ## FunDEMSPH workflow
 
