@@ -1,15 +1,14 @@
 # FunDEM third-party notices
 
-These notes identify the current desktop dependencies. Preserve the complete
-vendor license texts and notices supplied with the actual binary package.
-This document is not a substitute for them or a declaration that an arbitrary
-locally assembled package is ready for redistribution.
+These notes identify components used by FunDEM for Windows x64. The
+`licenses/` folder in each download contains the license texts and notices
+for that package. Keep those files with the application.
 
 ## FunDEMGamma
 
-The numerical core is FunDEMGamma. Include the original license and notices
-for the revision selected for distribution. The desktop application has its
-own source and distribution terms.
+The numerical core is [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma/commit/e11e9d86ea7bda9cf4db3e8fe267a04b829240a3).
+The desktop application has its own source and distribution terms.
+The package includes the license and notices for the numerical core.
 
 ## Irregular sand packing
 
@@ -130,15 +129,14 @@ Hybrid modes need a compatible installed NVIDIA driver and supported device.
 CPU mode remains available without an NVIDIA GPU in the CUDA-enabled package.
 CPU-only builds do not require distributing a CUDA runtime.
 
-Compilation architectures and verified physical devices are separate facts.
-Do not describe every compiled architecture as hardware-tested, or a runtime
-copy as redistribution authorization beyond the supplied vendor terms.
+The listed architectures are build targets. Device support depends on the
+installed GPU and driver. See the supplied vendor terms for redistribution
+conditions.
 
 ## Platform APIs and examples
 
-Windows H.264 MP4 export uses operating-system Media Foundation APIs; no
-FFmpeg executable or codec SDK is bundled by this implementation. The
-current non-Windows implementation explicitly reports MP4 as unavailable.
+FunDEM exports H.264 video in MP4 files through Windows Media Foundation.
+The application does not bundle an FFmpeg executable or a codec SDK.
 
 The built-in examples are distributed as accepted project
 inputs. Keep any accompanying example-asset attribution.

@@ -1,4 +1,4 @@
-# FunDEMGamma solver
+# How FunDEM runs a simulation
 
 FunDEM 2.0.1 uses [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma)
 to represent particle geometry, detect contacts, calculate contact and bond
@@ -8,8 +8,9 @@ For coupled fluid–solid simulations, use FunDEMSPH.
 
 ## Execution modes
 
-Choose **Simulation Plan > Run Preparation > Execution > Compute mode**.
-The selected mode applies to the entire project.
+In **Simulation Plan > Run Preparation**, select **Compute mode** under
+**Execution** before adding the project to the queue. The selected mode
+applies to the entire project.
 
 | Mode | Particle motion | Contacts and bonds |
 | --- | --- | --- |
@@ -27,23 +28,19 @@ Choose the option that matches your goal.
 
 | Goal | Procedure | Time and results |
 | --- | --- | --- |
-| Resume an unfinished project | Open the saved project and choose **Add to Queue**. | The simulation resumes from the saved step and appends frames to the existing recording. |
+| Resume an unfinished project | Open the saved project with its `results/` folder. Choose **Add to Queue**, then **Run** if the queue is idle. | The solver resumes from the latest valid checkpoint and appends frames to the same recording. The checkpoint can be later than the last visible frame. |
 | Start a new project from a solver checkpoint | Choose **Import > Solver Checkpoint (FSTART)...** and select a compatible `.fstart` file. | The new project starts at step 0 and time 0 with a separate recording. |
 | Inspect one frame in a separate project | In **Results**, choose **Export > Frame Project...**. | The exported frame contains the recorded particles, contacts and bonds for inspection. It cannot serve as a restart point. |
 
-Checkpoint import requires HDF5 support. A checkpoint restores materials,
+The Windows packages include HDF5 for checkpoint import. A checkpoint restores materials,
 geometry, particles, domain bounds, periodic axes, contact histories and
 bond damage. During initialization, the solver recalculates the forces
 and torques before recording the first frame. The source checkpoint remains
 unchanged. See [Continue from a solver checkpoint](USER_MANUAL.md#continue-from-a-solver-checkpoint)
 for the full procedure.
 
-## Building from source
+## Solver source
 
-The packaged application includes the solver. When compiling FunDEM, set
-`FUNDEM_GAMMA_SOURCE_DIR` to the FunDEMGamma source directory. By default,
-CMake looks for a sibling directory named `FunDEMGamma`.
-Set `FUNDEM_SOFTWARE_ENABLE_CUDA=OFF` for a CPU-only build.
-To enable checkpoint import, set `FUNDEM_SOFTWARE_HDF5_ROOT` to a
-thread-safe shared HDF5 C SDK. Set `FUNDEM_SOFTWARE_REQUIRE_FAST_START=ON`
-to stop configuration if checkpoint support is unavailable.
+The Windows packages include the solver. For a numerical comparison, see
+[the solver revision used in this release](https://github.com/kaiqideng/FunDEMGamma/commit/e11e9d86ea7bda9cf4db3e8fe267a04b829240a3).
+For your own C++ model, see the [FunDEMGamma guides](https://github.com/kaiqideng/FunDEMGamma/tree/main/doc).
