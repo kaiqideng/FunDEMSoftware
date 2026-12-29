@@ -8,9 +8,11 @@
 
 ## Breaking into 2027
 
-![A hammer breaks a shell and the gold digits rise through the beads](media/breaking-into-2027.gif)
+<p align="center">
+  <img src="media/breaking-into-2027.webp" width="680" alt="The shell breaks and the gold 2027 rises through the vibrating beads.">
+</p>
 
-A hammer breaks a shell filled with 20,000 small spheres and a single gold object shaped like “2027”. Once the particles settle, the box starts vibrating. The larger object rises through the smaller beads, illustrating the **Brazil nut effect**.
+A hammer breaks the shell, releasing 20,000 beads and a single gold object shaped like “2027”. As the box vibrates, the larger object rises through the beads. This is the **Brazil nut effect**.
 
 ## Download for Windows x64
 
