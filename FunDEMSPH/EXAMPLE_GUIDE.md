@@ -15,12 +15,13 @@ The first time you open an example, FunDEMSPH saves a working copy under
 `Built-in/<example name>/` in the default project directory, initially
 `Documents/FunDEM Projects`. Choosing the same example again opens that
 copy with your changes and results. Use **File > Save Project As...** to
-try different settings in a separate project without copying the recording.
+create a separate project without copying the recording.
 
 ## Simulation settings
 
-Duration is simulated time. Frame counts include step zero and assume a
-complete run with the supplied output interval.
+The time step in the table is the DEM integration step. Duration is
+simulated time. Frame counts include step zero and assume a complete run
+with the supplied output interval.
 
 | Example | Time step (s) | Steps | Duration (s) | Output interval (steps) | Frames |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -32,6 +33,9 @@ complete run with the supplied output interval.
 The jets record every 0.02 s. The column and block examples record every
 0.05 s. Each frame shows the latest available fluid sample. For the exact
 sample times, match the frame's step to `step` in `results/sph-frame-times.csv`.
+Use `sph_position_commit_time_s` for particle trajectories and
+`sph_accepted_time_s` for the latest fluid state. Several frames can
+share the same fluid positions.
 See **Read fluid and solid results** in the FunDEMSPH user manual.
 
 ## Water jet impact on a plate
@@ -41,14 +45,21 @@ A vertical jet strikes a fixed 200 × 200 × 30 mm plate. The outlet is
 inspect the first impact, then switch to **Top** to observe the radial
 spread. To examine the vertical force on the plate, open
 `results/sph-wall-reactions.csv` and plot `reaction_force_z_N` against
-`dem_time_s`. The plate is the only coupled solid in this example.
+`dem_time_s`. The plate is the only coupled solid. A negative value
+indicates a downward fluid force on the plate. Use `wall_sample_time_s`
+to check when the solver sampled each load.
+
+At a constant 0.1 m/s, the travel time from the outlet to the plate is
+0.8 s. The finite particle spacing and the range of the wall interaction
+affect when the first force appears in the recording.
 
 ## Opposing water jets
 
 The outlets are at (−80, 0, 80) mm and (80, 0, 80) mm. The two jet axes
 intersect at (0, 0, 20) mm. View the jets along the Y axis to see both
 outlets, then along the X axis to examine the transverse spread. The blue
-and orange colors distinguish the two sources. In **Results > Animation >
+and orange colors identify the source of each particle. Both jets use
+the same liquid. In **Results > Animation >
 Particle Instances**, select **Left jet** or **Right jet** to inspect each
 source separately.
 
@@ -66,16 +77,23 @@ to display just the released water.
 
 ## Water impact on a square column
 
-Five fluid blocks contain 80,376 water particles. The tank and the
-120 × 120 mm square column are fixed. Observe how the flow separates
-around the column and rejoins downstream. Color the fluid by speed or
-pressure to examine the flow near the column.
+The 0.30 m deep reservoir collapses onto a 10 mm layer of water.
+Five fluid blocks contain 80,376 particles at 10 mm spacing. The tank
+and the 120 × 120 mm square column are fixed. Use **Top** to follow
+the flow around the column and downstream. To isolate the streamwise
+load, select rows with `instance_id` equal to `column` in
+`results/sph-wall-reactions.csv` and plot `reaction_force_x_N` against
+`dem_time_s`. The 0.05 s recording interval can miss short force peaks.
 
 ## L-shaped block settling
 
 The **Hold for 1 s** constraint keeps the acrylic block stationary for
-100,000 steps. The block then moves freely for 3 s. In **Results**, use
-**Go to...** to compare the release at 1 s (frame 21) with the end of
+100,000 steps while the water evolves. The block density is 1,180 kg/m³
+and the water reference density is 1,000 kg/m³. After release, gravity,
+fluid loads and wall contacts govern the block's motion for 3 s. The
+block spans the tank width and the wall contact has zero sliding friction.
+
+In **Results**, use **Go to...** to compare the release at 1 s (frame 21) with the end of
 the run at 4 s (frame 81). Track the block's position and orientation in
 both frames. This example contains 538,240 water particles, the largest
 fluid population of the four examples.

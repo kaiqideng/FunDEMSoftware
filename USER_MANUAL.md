@@ -1,14 +1,18 @@
 # FunDEM 2.0.1 user manual
 
-FunDEM simulates how spherical and irregular particles move, come into
-contact and break their bonds. Each project has three workspaces.
-**Model** defines the particles and materials. **Simulation Plan** controls
-when particles enter and how the calculation runs. **Results** shows the
-recorded motion, forces and other quantities.
+FunDEM uses the discrete element method (DEM) to simulate particle motion,
+frictional contact and bond fracture. A model can include both spheres
+and irregular particles represented by level sets.
+
+| Workspace | Function |
+| --- | --- |
+| **Model** | Define materials, contact properties, particle geometries and packings. |
+| **Simulation Plan** | Configure events, particle instances, bonds, loads and solver settings. |
+| **Results** | Inspect recorded quantities, plot time histories and export data or media. |
 
 For a first run, choose **File > Built-in Examples > Small-scale Examples > Sphere rebound**.
 Select **Add to Queue**, then **Run** if the queue is idle. See the
-[example guide](EXAMPLE_GUIDE.md#run-sphere-rebound) to plot the bounce.
+[example guide](EXAMPLE_GUIDE.md#run-sphere-rebound) to plot the vertical position of the sphere center.
 
 [Find a command](#find-a-command) · [Set up a model](#open-and-prepare-a-project) ·
 [Project folders](#choose-where-to-save-files) · [Events and bonds](#run-events) ·
@@ -21,7 +25,7 @@ Select **Add to Queue**, then **Run** if the queue is idle. See the
 Use **Help > User Guide** for instructions by topic and **Help > Keyboard
 Shortcuts** for the current key bindings.
 
-| Task | Where to go |
+| Task | Command or location |
 | --- | --- |
 | Set the default project directory and execution settings | **Edit > Preferences...** |
 | Set the name and location of a project | **File > New Project...** or **Save Project As...** |
@@ -34,9 +38,9 @@ Shortcuts** for the current key bindings.
 | Set lighting and image quality | **View > Render Settings...** |
 | Inspect particles in Results | Right-click the displayed frame in Render View |
 | Reopen a project with its results | **File > Open Project...** and select the `.fundem.json` file |
-| Switch projects in the same window | Select a tab beside **Run**, **Pause** or **Resume** in the second row |
+| Switch projects in the same window | Select the project tab beside the queue controls |
 | Close a project | Click **×** on its tab. Remove it from the queue or terminate its calculation first, then resolve any unsaved changes. |
-| Change the order of waiting projects | Right-click a waiting project's tab |
+| Change the order of waiting projects | Right-click a waiting project's tab and choose **Move Up in Queue** or **Move Down in Queue** |
 | Import or export project data | Use **Import** or **Export** beside **Reset** on the active project's toolbar. **Export** requires a recorded frame in **Results**. |
 | Toggle full screen | **View > Full Screen** or **F11** |
 | Find the version, FunDEMGamma source and third-party notices | **Help > About FunDEM** |
@@ -57,33 +61,47 @@ supports GPU and Hybrid execution with a compatible NVIDIA GPU and driver.
 Choose **File > New Project...** and [select a location](#choose-where-to-save-files).
 In **Model**, click **+** beside a category to add a definition.
 
-- Define **Particle Materials** and any **Level-set Particle Geometries**.
+- Under **Particle Materials**, enter density in kg/m³ and Young's modulus
+  in Pa. Poisson's ratio is dimensionless. For a wall, select **Wall**
+  instead of entering a density. Forces cannot accelerate a wall, but you
+  can prescribe its motion. A geometry with **Wall geometry** selected
+  requires a wall material.
+- For each shape represented by a level set, add a definition under
+  **Level-set Particle Geometries**. The signed-distance field represents
+  the particle geometry. Its zero level set is the particle surface.
+  Negative values identify the solid side. **Reverse signed-distance field**
+  swaps the solid and free sides without moving the surface.
 - Create reusable **Sphere Packings** or **Level-set Particle Packings** for
   groups of particles. A packing describes a group in its own local coordinates.
   To place that group in the simulation, [add an instance to an event](#run-events).
   A single level-set particle can use a geometry and material directly.
-- Define the contact properties for each pair of materials. A model containing
-  both particle types can use both contact families for the same materials.
+- Define contact properties for each material pair that can come into contact.
+  If the same materials interact through both contact types, define a pair
+  in each of the following categories.
 
-| Contact | Definition in Model | Stiffness |
+| Particles in contact | Definition in Model | Stiffness |
 | --- | --- | --- |
-| Sphere–sphere or sphere–Level-set | **Sphere-related Contact Material Pairs** | **From materials** uses Hertz–Mindlin stiffness. **Custom linear** takes normal, sliding, rolling and torsional stiffnesses in N/m. |
-| Level-set–Level-set | **Level-set Contact Material Pairs** | Enter normal and tangential stiffnesses per unit contact area in N/m³. Zero disables the corresponding spring. |
+| Two spheres, or a sphere and a level-set particle | **Sphere-related Contact Material Pairs** | **From materials** uses Hertz–Mindlin stiffness. With **Custom linear**, enter normal, sliding, rolling and torsional stiffnesses in N/m. |
+| Two level-set particles | **Level-set Contact Material Pairs** | Enter normal and tangential stiffnesses per unit contact area in N/m³. Zero disables the corresponding spring. |
 
-In models with spheres, leave enough padding around each level-set surface.
-The smallest positive signed distance on the six grid faces must exceed the
-largest sphere radius in the project.
+For mixed systems, the smallest positive signed distance sampled on the
+six faces of each level-set grid must exceed the largest sphere radius
+in the project. Increase **Padding (cells)** to extend the grid without
+changing the particle dimensions. **Grid spacing (m)** sets the distance
+between adjacent grid nodes.
 
-Select a pair and open **Property > Damping**. **Damping source** defaults
-to **From restitution** with a coefficient of 0.9. Choose **Custom dashpots**
-to specify damping coefficients directly. For Level-set pairs, normal and
-tangential damping are in N·s/m for the whole contact. Switching sources
-preserves both sets of inputs.
+Select a material pair and open **Property > Damping**. The default
+**Damping source** is **From restitution**, with a dimensionless
+**Restitution coefficient** of 0.9. Choose **Custom dashpots** to enter
+damping coefficients in N·s/m. For two level-set particles, the normal
+and tangential damping coefficients apply to the whole contact.
+Switching sources preserves both sets of inputs.
 
-For bonded particles, create a material under **Bond Materials** and
-enter its properties in **Property**.
-Open **Configuration** to enable **Fracture** or **Stiffness softening**.
-Enabling softening also enables fracture. Disabling fracture clears softening.
+For bonded particles, create a material under **Bond Materials**.
+In **Configuration > Failure**, select **Fracture** or **Stiffness softening**
+as needed. Enabling softening also enables fracture. Disabling fracture
+clears softening. Enter the material properties in **Property**. To change
+the failure options later, choose **Reconfigure**.
 
 ## Choose where to save files
 
@@ -111,7 +129,7 @@ to return to the initial location. Existing files stay in place.
 The first time you select an example from **File > Built-in Examples**,
 FunDEM creates a working copy in `Built-in/<example name>/` under the
 default project directory. Selecting the same example again opens that copy,
-including saved edits and results. To try different settings while keeping
+including saved edits and results. To change parameters while preserving
 the original recording, use **File > Save Project As...**.
 
 In **Simulation Plan > Run Preparation**, check **Project directory**,
@@ -142,9 +160,12 @@ particles settle and a second to open a gate.
 2. Expand the event and click **+** beside **Particle Instances**.
    Choose **From Packing...** for a group or **Single Level-set Particle...**
    for one particle defined by a geometry and a material.
-3. Set the initial position, orientation, velocity and angular velocity.
-   Existing particles keep their calculated state across events. Add an
-   instance only in the event where it enters the simulation.
+3. Under **Placement**, set **Position XYZ (m)**. For a packing, this
+   places the center of its local bounding box in world coordinates.
+   For a single level-set particle, also set **Orientation XYZ (deg)**.
+   Under **Initial state**, enter **Velocity XYZ (m/s)** and **Angular
+   velocity XYZ (rad/s)**. Add the instance only when it first enters the
+   simulation. Its calculated state carries over to subsequent events.
 4. Add **Bonds** if needed. Under **Particle External Constraints**, set
    the loads and motions that apply during this event.
 
@@ -153,22 +174,23 @@ particles settle and a second to open a gate.
 Open **Simulation Plan > Run Preparation** before queueing the project.
 
 - Under **Execution**, choose **Compute mode** and set **Time step (s)**.
-  These settings apply to all Events. CPU and Hybrid use **CPU threads**.
+  These settings apply to all events. CPU and Hybrid use **CPU threads**.
   GPU and Hybrid use the selected **GPU device**.
 - Under **Output**, set **Output interval (steps)**. The default is
   1,000 steps. The output interval affects recording frequency and disk use.
   It leaves the integration step unchanged.
-- Hybrid integrates spheres on the GPU and Level-set particles on the CPU.
-  Contacts and bonds involving a sphere run on the GPU. Interactions between
-  two Level-set particles run on the CPU.
+- In **Hybrid** mode, the GPU advances spheres and computes all contacts
+  and bonds involving a sphere. The CPU advances level-set particles and
+  computes interactions between two level-set particles.
 
 In **Run Preparation > Boundary**, select **Default** for a nonperiodic
 domain based on the initial bounds of all particles, including those added
 in later events. Select **Custom** to enter the minimum and maximum corners
 and enable periodicity along X, Y or Z. On each periodic axis, the domain
 length must exceed twice the maximum contact search distance. Use a
-nonperiodic domain for bonded particles. To confine particles physically,
-add wall geometry.
+nonperiodic domain for bonded particles. To confine particles, add wall
+geometry and assign a material with **Wall** selected. The domain limits
+alone exert no forces.
 
 Event duration equals **Steps** × **Time step (s)**. At the default time step
 of 0.00001 s, 100,000 steps represent 1 s. After changing the time step,
@@ -179,71 +201,83 @@ FunDEM records step 0 after initialization. It then counts steps across
 all events, recording a frame at each multiple of the output interval.
 For example, an interval of 100 records steps 0, 100, 200 and so on.
 If one event ends at step 150, the next frame is still at step 200.
-Changing events or finishing a run does not add an extra frame.
+An event boundary or the end of a run adds no extra frame. **Frame range**
+shows **None** for an event with no scheduled frame.
 
 For an unbonded model, [run the project queue](#run-the-project-queue).
 To connect particles before running, define the bonds below.
 
 ### Connecting particles across a gap
 
-Under the event, click **+** beside **Bonds**. A bond connects a selected
-pair of particles and can transmit forces across a gap.
+Under the event, click **+** beside **Bonds**. A bond can transmit forces
+and moments between particles even when their surfaces are separated.
 
-1. Choose **Particle instance 1**, **Particle instance 2** and a bond
-   material. Select the same packing instance twice to connect grains
-   within it. Set **Max. gap (m)** to the greatest surface separation
-   to include. Zero includes touching and overlapping surfaces.
-2. If either particle is a Level-set particle, choose **Normal mode**.
-   **Surface to surface** uses the local surface geometry by default.
-   **Center to center** points from slave to master and places the Bond
-   halfway between the facing surface intersections on the center line.
-   Two spheres always use **Center to center**.
-3. Choose **Length mode** and **Area mode** independently of placement.
-   New Bonds between two spheres default to **Center distance**, the
-   distance between particle origins at creation. Pairs with a Level-set
-   particle default to **Custom** length. **Equivalent length (m)** starts
-   at 0 in Property. Enter a positive length for beam stiffness.
-   Opening an existing project preserves its saved settings.
-   **Surface patch** is the default area mode for two Level-set particles.
-   **Radius factor** is the default for pairs with a sphere. It scales the
-   smaller positive radius to obtain the Bond radius.
-   A Level-set particle uses the distance from its local origin to its
-   farthest surface node for this calculation. **Custom** lets you enter
-   **Equivalent length (m)** or **Bond area (m²)** in Property.
-4. Select **Custom** stiffness to enter four stiffnesses in **Property**, or
-   **Euler–Bernoulli beam** to derive them from the material and Bond geometry.
-   A beam needs positive length and area. Fracture also needs positive area.
+1. Select **Particle instance 1**, **Particle instance 2** and **Bond material**.
+   To connect particles within a packing, select the same instance twice.
+   Set **Max. gap (m)** to the largest surface separation to include when
+   creating bonds. Zero includes touching and overlapping particles.
+2. Choose **Normal mode** to locate and orient each bond. **Surface to
+   surface** uses the local surface geometry and is the default when either
+   particle is a level-set particle. **Center to center** places the bond
+   halfway between the facing surface intersections on the line joining
+   the particle centers. Two spheres always use **Center to center**.
+   The bond normal points from the slave particle to the master particle.
+   In a mixed pair, the sphere is the master.
+3. Set **Length mode** and **Area mode** independently. The table below
+   gives the defaults for new bonds. Existing projects retain their
+   saved settings.
+4. Under **Stiffness source**, choose **Custom** to enter normal and shear
+   stiffnesses in N/m and bending and torsional stiffnesses in N·m/rad
+   in **Property**. Choose **Euler–Bernoulli beam** to calculate stiffness
+   from the material properties and bond geometry. The beam model requires
+   positive length and area. Fracture also requires positive area.
 
-For example, to connect grains up to 0.5 mm apart, enter **0.0005**.
-Choose a custom length if you want to model a short neck independently of
-the grain centers. Increase Level-set grid padding if the search band reaches
-the grid boundary. Mixed pairs need room for the sphere radius plus the gap.
+| Particle pair | Default length mode | Default area mode |
+| --- | --- | --- |
+| Two spheres | **Center distance** | **Radius factor** |
+| Sphere and level-set particle | **Custom** | **Radius factor** |
+| Two level-set particles | **Custom** | **Surface patch** |
 
-The first matching recipe creates at most one Bond per particle pair.
-**Center to center** casts a ray from each particle center toward the
-other and uses the outermost forward hit on each Level-set mesh. If a ray
-misses the mesh, use **Surface to surface**. For coincident centers with
-a Level-set particle, also select **Custom** length.
+**Center distance** uses the distance between particle centers at bond
+creation. For **Custom** length, set **Equivalent length (m)** in **Property**.
+This is the undeformed length of the bond. Its initial value is zero.
+Enter a positive value before using the beam model.
 
-For two level-set particles, **Surface patch** finds the largest connected
-region within **Max. gap** and sums the node areas separately on each side.
-For example, if the two sides cover 4 and 10 mm², the Bond area is
-4 mm² in either normal mode. This mode needs no area input. Changing the
-gap or mesh resolution can affect the estimate. Each Bond keeps its initial
-area.
+**Radius factor** multiplies the smaller positive particle radius to give
+the radius of the circular bond cross section. For a level-set particle,
+the radius is the distance from its local origin to its farthest surface
+node. For **Custom** area, enter **Bond area (m²)** in **Property**.
 
-With **Surface patch** and **Surface to surface**, FunDEM uses the
-area-weighted midpoints and normals on the 4 mm² side. A midpoint lies halfway between a node and its
-projection on the other surface. Equal sums within rounding error use
-both sides for placement. A single sampled side supplies the area, point
-and normal. **Radius factor** and **Custom** area use both sides for
-surface placement when available. **Center to center** always uses the
-two rays for placement.
+For example, to connect grains up to 0.5 mm apart, enter **0.0005** in
+**Max. gap (m)**. For each level-set grid, the smallest positive distance
+on its six faces must exceed the gap plus the opposing sphere radius, if
+any. Increase **Padding (cells)** if necessary.
 
-The gap setting affects which bonds form. Separated particles can transmit
-load through a bond without making contact. After running, inspect the count
-and shape in **Results > Animation > Bonds**. Older contact-only definitions
-keep their original selection rule until you reconfigure them.
+The first matching bond definition creates at most one bond per particle
+pair. **Center to center** traces a ray from each particle center toward the
+other and uses the farthest forward intersection with each level-set mesh.
+If a ray misses the mesh, use **Surface to surface**. For coincident centers
+with a level-set particle, also select **Custom** length.
+
+For two level-set particles, **Surface patch** identifies the largest
+connected region within **Max. gap (m)**. It sums the surface areas
+associated with the nodes on each side and takes the smaller sum. For
+example, if the sums are 4 mm² and 10 mm², the bond area is 4 mm² in either
+normal mode. The gap and mesh resolution can affect this estimate. Each
+bond retains its initial area.
+
+With **Surface patch** and **Surface to surface**, the 4 mm² side in this
+example determines the bond position and normal. The calculation weights
+each midpoint and normal by the corresponding node area. A midpoint lies
+halfway between a node and its projection on the other surface. If the
+two area sums agree within rounding error, both sides contribute. If only
+one side has samples, it determines the area, position and normal.
+**Radius factor** and **Custom** area use both sides for surface placement
+when available. **Center to center** always uses the two rays for placement.
+
+After running, check the bond count and geometry in
+**Results > Animation > Bonds**. Older definitions that connect only particles in contact retain
+that rule until you reconfigure them.
 
 ## Run the project queue
 
@@ -252,18 +286,18 @@ the queue, even when you select a different tab. The toolbar below the tabs
 controls the selected project.
 
 1. Select a project and click **Add to Queue**. FunDEM saves pending edits
-   and checks the plan. If the check fails, correct the reported issues and
-   try again. While queued, **Model** and **Simulation Plan** are read-only.
+   and checks the plan. If validation fails, correct the reported errors and
+   select **Add to Queue** again. While queued, **Model** and **Simulation Plan** are read-only.
 2. Repeat for any other projects. The running or paused project appears
    first, followed by the waiting projects. Right-click a waiting tab and
-   choose **Move Up in Queue** or **Move Down in Queue** to change its turn.
-3. If the queue is idle, click **Run**. You can work on another project
-   while the queue runs. Switching tabs leaves the running project unchanged.
+   choose **Move Up in Queue** or **Move Down in Queue** to change the order.
+3. If the queue is idle, click **Run**. Switching tabs does not change
+   which project is running.
 
-| What you want to do | Action and effect |
+| Queue operation | Command and effect |
 | --- | --- |
-| Take a break | **Pause** holds the queue at the next complete step. **Resume** continues the same project. |
-| Stop the current calculation and let the next project run | Select the running tab, click **Terminate** and confirm. The solver saves progress at a complete step. A paused calculation stops at its current step. |
+| Pause and resume the queue | **Pause** suspends the active calculation at the end of the current step. **Resume** continues the same project. |
+| Stop the active calculation | Select the active project tab, click **Terminate** and confirm. The solver saves progress at the end of the current step. A paused calculation stops at its saved step. The next queued project can then start. |
 | Withdraw a waiting project | Select its tab and click **Remove from Queue**. Earlier progress is preserved and no new recording is created. |
 
 **Terminate** becomes available once the solver can save a restart point.
@@ -273,15 +307,15 @@ Finished, terminated and withdrawn projects return to the unqueued group.
 
 Choose **File > Open Project...** and select the project's `.fundem.json` file.
 You can also pass that file to `FunDEM.exe` at startup. Keep the `results/`
-folder beside the project file. The app loads the first recorded frame in
+folder beside the project file. The application loads the first recorded frame in
 **Results** when available. Opening a recorded project leaves it outside
 the queue. The model, run settings and completed events remain locked.
 
 **Add to Queue** continues unfinished work from a valid saved restart
-point. Click **Run** if the queue is idle. The continuation appends to
-the same recording and retains its existing frames. When a project finishes, you
-can add more events and queue it again. Completed events stay locked and
-their calculations are preserved.
+point. Click **Run** if the queue is idle. New frames are appended to
+the existing recording. When a project finishes, you can add more events
+and queue it again. Completed events stay locked and their calculations
+are preserved.
 
 The latest restart step can be later than the last visible frame. With
 an interval of 100, termination at step 4,285 leaves a frame at 4,200.
@@ -343,51 +377,53 @@ Use the five timeline buttons to go to the first, previous, next or last
 frame, or to play and pause. Select **0.1×**, **0.25×**, **0.5×**, **1×**,
 **2×** or **5×**. **Loop...** repeats a range including both endpoints.
 Clear **Repeat range** and choose **Apply** to turn it off. **Go to...**
-accepts a one-based frame number, a step or a time. For a step or time it
+accepts a frame number (starting at 1), a step or a time. For a step or time it
 finds the nearest recorded frame, choosing the earlier frame on a tie.
 The playback speed leaves the saved times and the solver time step unchanged.
 
-With a frame open in **Results**, right-click the scene to see the
-inspection tools. Left-click a visible particle to
-inspect it. While a tool is active, the right-click menu also offers
-**Stop Inspection**. Press **Esc** to stop from the viewport. The Work Tree
-selection stays in place.
+With a frame open in **Results**, right-click the scene and choose an
+inspection tool. Left-click a visible particle to select it for inspection.
+To finish, press **Esc** in Render View or right-click and choose
+**Stop Inspection**. The Work Tree selection stays in place.
 
 | Tool | Action |
 | --- | --- |
-| Probe Particle | Read the source, zero-based particle number, position and velocity. |
+| Probe Particle | Read the source, particle number (starting at 0), position and velocity. |
 | Measure Distance | Pick two particle centers. The distance in meters updates as you play. A third pick starts a new pair. |
 | Follow Particle | Keep the selected particle at the center of the view. |
-| Follow Instance | Track the center of the visible bounds of its instance. |
+| Follow Instance | Track the center of the visible bounding box of the particle's instance. |
 
 A hidden or absent particle appears as unavailable.
 
 ### Choose an export
 
-In **Results**, choose **Export** for videos, images, particle data or
-a frame project. These commands use the recorded scene even when a plot is
-visible. To export a chart or its data, use the plot toolbar.
+In **Results**, use **Export** for videos, frame images, particle data
+and frame projects. Check the frame number or range before exporting.
+These commands use the recording even when a plot is visible. To export
+a chart or its data, use the plot toolbar.
 
 | Output | Command | Selection |
 | --- | --- | --- |
 | MP4 video | **Animation (MP4)...** | First and last frames, inclusive. Choose 20, 30 (default) or 60 fps. |
 | PNG image | **Frame Image (PNG)...** | One recorded frame |
 | Reusable solid instance | **Particle Instance (DAT)...** | One solid instance at the chosen frame |
-| Project for inspection | **Frame Project...** | One complete DEM frame with its Contacts and Bonds |
-| Excel workbook | **Property > Information > Export** | One Particle Instance, Contact pair or Bond recipe at the displayed frame |
+| Project for inspection | **Frame Project...** | One complete DEM frame with its contacts and bonds |
+| Excel workbook | **Property > Information > Export** | One particle instance, contact pair or bond definition at the displayed frame |
 | CSV data | Plot toolbar **Export Data (CSV)...** | All curves in Chart or the filtered rows in Data Table |
-| PNG, SVG or PDF chart | Plot toolbar **Export Figure...** | Chart of the accepted samples, available in either view |
+| PNG, SVG or PDF chart | Plot toolbar **Export Figure...** | Chart of the loaded samples, available in either view |
 
 Use **Import > Particle Instance (DAT)...** for an exported solid
 instance. Open a Frame Project with **File > Open Project...** and keep its
 data files alongside it. The project supports inspection. To continue, reopen
-the original project or import a native checkpoint into a separate project.
+the original project or import a solver checkpoint into a separate project.
 
 ### Use the export dialog
 
-All exports use the same dialog. The video frame rate controls how the
-recorded frames are sampled for playback. For more detail during a rapid
-impact, reduce **Output interval (steps)** before running the simulation.
+All exports use the same dialog. For an MP4 video, **Playback speed**
+sets the simulation time shown per second of video. **Frame rate (fps)**
+sets the number of video frames per second. The exporter can repeat or
+skip recorded frames. To capture more detail during a rapid impact,
+reduce **Output interval (steps)** before running the simulation.
 
 1. Select the frame, object or Plot to export. When **Settings** appears,
    choose the options for this export, such as the video frame range or
@@ -404,9 +440,9 @@ impact, reduce **Output interval (steps)** before running the simulation.
 
 ### Export one object to Excel
 
-1. In **Results > Animation**, select one Particle Instance, Contact pair or Bond recipe
-   and choose **Property > Information > Export**. The button is disabled
-   when the object has no records in the displayed frame.
+1. In **Results > Animation**, select one particle instance, contact pair
+   or bond definition. Choose **Property > Information > Export**.
+   The button is disabled when the object has no records in the displayed frame.
 2. The dialog keeps the frame you selected even while the calculation
    continues. Edit the suggested `<frame number>-<object name>` or leave it
    unchanged. The application adds `.xlsx`.
@@ -452,8 +488,9 @@ In **Results**, click **+** beside **Plot**. Choose **Time history**, **XY curve
 the first curve while creating the chart. All charts appear under **Plot**.
 
 For a time history, choose the **Data source** when you create the plot.
-Click **+** beside **Curves** and select the **Objects** to measure.
-Choose a **Quantity**, a **Component** for vectors and a **Reduction**.
+Click **+** beside **Curves**. Under **Objects**, select at least one
+object to measure. Choose a **Quantity**, a **Component** for vectors and
+a **Reduction**.
 For example, **Position**, **Z** and **Mean** give the average height
 of the selected particles.
 
@@ -464,7 +501,8 @@ discards the pending changes.
 Switch between **Data Table** and **Chart** to view the same samples.
 Select cells and choose **Copy** or press **Ctrl+C** to copy their values.
 When you reopen a project, FunDEM restores the saved plot settings.
-Choose **Reload** to read the data or include newly recorded frames.
+Choose **Reload** to load the saved plot or include newly recorded frames.
+Playing the animation leaves the plot unchanged.
 
 ### Inspect and export a view
 
@@ -548,10 +586,10 @@ checkpoint available until you save the new project.
    Define external loads and prescribed motions for the new event.
 4. Save the project. Select **Add to Queue**, then **Run** if the queue is idle.
 
-The first save of an imported checkpoint and each **Save Project As** copy
-and verify the native `.fstart` file in the new project's `assets/` folder.
+The first save and each **Save Project As...** copy the `.fstart` file
+into the new project's `assets/` folder and verify its contents.
 Keep `assets/` with the project when moving it. Older projects retain their
-external checkpoint references until you use **Save Project As**.
+external checkpoint references until you use **Save Project As...**.
 
 FunDEMGamma restores the domain bounds, periodic axes, particle states,
 contact springs and bond history. Preserve the original periodic axes and

@@ -14,8 +14,8 @@ Choose **File > Built-in Examples** and select a project. The first time
 you do this, FunDEM creates a working copy in `Built-in/<example name>/`
 under the default project directory, initially `Documents/FunDEM Projects`.
 Choosing the same example again reopens your saved copy and its results.
-Use **File > Save Project As...** to try different settings without copying
-the recording. Each project stores its recording in `results/` and saves
+Use **File > Save Project As...** to create a separate project without
+copying the recording. Each project stores its recording in `results/` and saves
 manual exports in `exports/` by default.
 
 The values below describe the supplied models. **Edit > Preferences...**
@@ -37,14 +37,22 @@ working copy is first created.
    and **Mean** under **Reduction**. Choose **Add**.
 
 The sphere starts from rest with its center 0.500 m above the floor.
-It reaches the floor at about 0.32 s and rebounds to nearly its starting
-height at about 0.64 s. The linear contact spring allows the sphere to
-overlap the floor briefly during impact.
+Subtract the 0.005 m radius to obtain a free fall of 0.495 m. Under gravity
+alone, first contact occurs at about 0.318 s at a speed of 3.12 m/s.
+During compression, the undamped spring converts the sphere's kinetic
+energy into elastic potential energy. It releases this energy during
+rebound. Expect the center to approach its initial height at about 0.64 s.
 
-The height curve uses the 41 recorded frames, one every 0.05 s including
-step zero. The actual impact and peak can fall between frames. This example
-also records kinetic energy at every integration step, for 20,001 samples
-including step zero. Use that plot to see the short impact in more detail.
+For the specified mass and stiffness, a linear spring estimate gives a
+contact duration of about 7 ms and a peak overlap of about 7 mm. The
+estimated overlap exceeds the 5 mm sphere radius. This overlap represents numerical spring compression.
+The example illustrates energy transfer and is unsuitable for estimating
+material deformation or impact stress.
+
+The height curve uses 41 frames spaced 50 ms apart and can miss the entire
+contact. In **Kinetic energy**, zoom in on 0.31–0.33 s to see the minimum
+at maximum compression. This plot records every 0.1 ms, giving 20,001
+samples including step zero.
 
 | Setting | Value |
 | --- | ---: |
@@ -75,9 +83,10 @@ then **Run** when the queue is idle.
 
 ### Gömböc self-righting
 
-Watch the body rock toward its stable orientation. The level-set
-**Ceramic/Wall** pair uses a restitution coefficient of 0.6
-to determine contact damping. The body starts at orientation
+The body rocks toward its stable equilibrium orientation. A signed-distance field
+represents the particle geometry. Its zero level set defines the surface.
+The **Ceramic/Wall** pair uses a restitution coefficient of 0.6 to
+determine contact damping. The body starts at orientation
 `(125°, 65°, 0°)` with its center at `(0, 0, 0.0648492465166) m` and zero
 linear and angular velocities. The lowest surface node touches the floor.
 
@@ -145,10 +154,10 @@ and 1× speed in **Export > Animation (MP4)...** for real-time playback.
 
 The model uses 29,335 mobile glass spheres of
 5 mm diameter, fixed rough-bed spheres and an upward-moving gate.
-The bed settles for 1 s. The gate then rises and the column collapses
-over the next 2 s. To compare runout with the experiment, measure time
-from the start of gate motion and track the front 5 mm above the
-rough bed. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
+The mobile spheres settle behind the gate for 1 s. The gate then rises
+120 mm in 0.1 s at 1.2 m/s and remains clear for 1.9 s. To compare
+runout with the experiment, subtract 1 s from project time and track
+the front 5 mm above the rough bed. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
 
 ### Sphere–cylinder drum mixing
 
@@ -208,9 +217,10 @@ The run ends at 8 s. The 10 µs time step and 5,000-step output interval
 give 161 frames including step zero.
 
 In **Results**, plot the Z position of **Nut** and the mean Z position
-of **Upper bed**. The recording samples the same phase of each vibration
-cycle. To resolve the box motion within a cycle, reduce the output interval
-before running.
+of **Upper bed**. The 0.05 s frame interval equals one vibration period,
+so the box can appear stationary during shaking. To see the motion within a cycle,
+set the output interval to 500 steps before running a separate copy.
+This records ten frames per cycle and increases the storage requirement.
 
 ## Large-scale examples
 
@@ -235,9 +245,9 @@ as particles settle. In Results, adjust wall opacity to see the interior.
 
 ### Silo discharge
 
-Six colored layers of 50,000 spheres settle for 0.25 s. The slide gate
-opens over 0.05 s. Watch which layers reach the receiving bin first over
-the next 1.7 s. The adapted benchmark uses a 125 mm barrel diameter and
+The model contains six color-coded layers of 50,000 spheres each. After
+0.25 s of settling, the slide gate opens over 0.05 s. The colors identify
+the order in which material reaches the receiving bin over the next 1.7 s. The adapted benchmark uses a 125 mm barrel diameter and
 200 mm overall silo height, half the corresponding dimensions in
 [Berger, Section 11.2, Table 11.3](https://rbberger.github.io/assets/files/phd_dissertation.pdf#page=156).
 The outlet remains 40 mm across and the grains are 1.4 mm in diameter.
