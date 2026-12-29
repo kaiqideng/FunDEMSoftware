@@ -1,8 +1,12 @@
-# FunDEMGamma validation
+# Numerical validation
 
-The numerical validation cases used with FunDEM 2.0 are maintained in the [FunDEMGamma validation directory](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation).
+FunDEM and FunDEMSPH use [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma) for simulation. The [validation directory](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation) contains the models, parameters and reproduction instructions. Match the solver version, time step and execution mode when comparing results.
 
-- [External comparisons](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/externalComparison) include comparisons with LAMMPS and PFC.
-- [Bonded cantilever](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/bondCantilever) records the bonded-particle beam response.
+| Case | Quantities to compare |
+| --- | --- |
+| [Bonded cantilever](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/bondCantilever) | Free-end displacement of a bonded beam under a transverse load |
+| [LAMMPS and PFC comparisons](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/externalComparison) | Particle trajectories, contact response and restitution |
+| [Circular jets](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/sphJet) | Emission times, free flight, wall reaction and restart behavior |
+| [Surface tension](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/sphSurfaceTension) | Droplet pressure, oscillation and jet breakup |
 
-Use the reports in the core repository for model parameters, comparison results, and limits.
+The [Breaking into 2027 demonstration](../README.md#breaking-into-2027) illustrates fracture and granular segregation. Use the cases above for quantitative comparisons.
