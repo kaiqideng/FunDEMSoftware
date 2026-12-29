@@ -1,50 +1,49 @@
-# FunDEMGamma computation core
+# FunDEMGamma solver
 
-FunDEM 2.0.1 links the open-source FunDEMGamma core in process. FunDEMGamma
-provides DEM geometry and signed-distance fields, particle state, contact
-search and constitutive response, Bond response, and integration. The desktop
-owns project authoring, accepted Event transactions, Event-specific external
-loads and prescribed motion, and its Results archive. It runs sphere and
-Level-set DEM. Use FunDEMSPH for coupled SPH–DEM projects.
+FunDEM 2.0.1 uses [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma)
+to represent particle geometry, detect contacts, calculate contact and bond
+forces, and integrate particle motion. FunDEM provides model editing, event
+scheduling, external loads, prescribed motion and results analysis.
+For coupled fluid–solid simulations, use FunDEMSPH.
 
-## Build and backend selection
+## Execution modes
 
-The desktop CMake project uses `FUNDEM_GAMMA_SOURCE_DIR` to locate the core.
-It defaults to the sibling `FunDEMGamma` checkout. Configure
-`FUNDEM_SOFTWARE_ENABLE_CUDA=OFF` for a CPU-only desktop build. An enabled
-CUDA build provides CPU, GPU and Hybrid. CPU and Hybrid use the configured
-CPU thread count where OpenMP is available. GPU and Hybrid use one selected
-CUDA device.
+Choose **Simulation Plan > Run Preparation > Execution > Compute mode**.
+The selected mode applies to the entire project.
 
-Hybrid integrates spheres on the GPU and Level-set particles on the CPU.
-Sphere–Sphere and Sphere–Level-set contacts are computed on the GPU.
-Level-set–Level-set contacts are computed on the CPU. The core manages
-the required transfers and combines the contact contributions.
+| Mode | Particle motion | Contacts and bonds |
+| --- | --- | --- |
+| **CPU** | All particles on the CPU | All interactions on the CPU |
+| **GPU** | All particles on the selected GPU | All interactions on the selected GPU |
+| **Hybrid** | Spheres on the GPU and level-set particles on the CPU | Pairs involving a sphere on the GPU and pairs of two level-set particles on the CPU |
 
-## Native checkpoint and workbench archive
+GPU and Hybrid modes require the CUDA package, a compatible NVIDIA GPU and
+its driver. In Hybrid mode, the solver combines contributions from both
+processors when calculating the net force and torque on each particle.
 
-Requeueing an unfinished project uses its saved restart state. The project
-clock and frame schedule continue across the interruption. Importing a
-checkpoint into a separate project starts a new local clock and recording.
+## Continuing a calculation
 
-An HDF5-enabled build exposes **Import > Solver Checkpoint (FSTART)...** for a compatible
-FunDEMGamma `.fstart` checkpoint. The desktop calls
-`DEMSolver::loadFastStart()` on a fresh solver. It binds the restored
-particle, material, geometry and Bond rows to the project before preparing the
-first continuation Event. The core restores the domain bounds and periodic
-axes together with the contact histories. The new solver starts at step and
-time zero, and initialization computes the first-half-kick loads and captures
-the initial frame. The desktop applies one shared domain for all Events in
-Run Preparation. The application keeps the checkpoint unchanged.
+Choose the option that matches your goal.
 
-Use `FUNDEM_SOFTWARE_HDF5_ROOT` to select a compatible thread-safe shared
-HDF5 C SDK. Set `FUNDEM_SOFTWARE_REQUIRE_FAST_START=ON` to make the native
-checkpoint capability a configure-time requirement.
+| Goal | Procedure | Time and results |
+| --- | --- | --- |
+| Resume an unfinished project | Open the saved project and choose **Add to Queue**. | The simulation resumes from the saved step and appends frames to the existing recording. |
+| Start a new project from a solver checkpoint | Choose **Import > Solver Checkpoint (FSTART)...** and select a compatible `.fstart` file. | The new project starts at step 0 and time 0 with a separate recording. |
+| Inspect one frame in a separate project | In **Results**, choose **Export > Frame Project...**. | The exported frame contains the recorded particles, contacts and bonds for inspection. It cannot serve as a restart point. |
 
-The desktop Results archive indexes the frames used by Animation, Plot and
-object state workbook export. In Results, **Export > Frame Project...** copies a complete DEM frame into a
-workbench project for visual inspection. Native continuation uses the
-FunDEMGamma checkpoint.
+Checkpoint import requires HDF5 support. A checkpoint restores materials,
+geometry, particles, domain bounds, periodic axes, contact histories and
+bond damage. During initialization, the solver recalculates the forces
+and torques before recording the first frame. The source checkpoint remains
+unchanged. See [Continue from a solver checkpoint](USER_MANUAL.md#continue-from-a-solver-checkpoint)
+for the full procedure.
 
-See [Continue from a solver checkpoint](USER_MANUAL.md#continue-from-a-solver-checkpoint)
-for the project workflow. The package includes the FunDEMGamma license and notices.
+## Building from source
+
+The packaged application includes the solver. When compiling FunDEM, set
+`FUNDEM_GAMMA_SOURCE_DIR` to the FunDEMGamma source directory. By default,
+CMake looks for a sibling directory named `FunDEMGamma`.
+Set `FUNDEM_SOFTWARE_ENABLE_CUDA=OFF` for a CPU-only build.
+To enable checkpoint import, set `FUNDEM_SOFTWARE_HDF5_ROOT` to a
+thread-safe shared HDF5 C SDK. Set `FUNDEM_SOFTWARE_REQUIRE_FAST_START=ON`
+to stop configuration if checkpoint support is unavailable.

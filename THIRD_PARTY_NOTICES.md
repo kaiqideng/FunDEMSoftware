@@ -47,14 +47,14 @@ zlib must additionally retain that supplied component's license/notice.
 Selected monochrome interface icons are from Microsoft's Fluent System Icons,
 Regular set. Their detailed provenance is maintained in the source asset
 notice, distributed as `licenses/Fluent-System-Icons-NOTICE.md`. Events use
-Animal Paw Print 20 Regular; LS geometry/templates/instances share Cube
+Animal Paw Print 20 Regular; level-set geometries, packings and instances use Cube
 20 Regular; Particle External Constraints use Link 20 Regular. These are
 untouched originals from commit
 `83b26348c811f072429427ff48362238656524fe`. The notice records their original
 paths and file-byte SHA-256 values. Their pinned
 [official license](https://github.com/microsoft/fluentui-system-icons/blob/83b26348c811f072429427ff48362238656524fe/LICENSE)
-is reproduced below. The Sphere icon shared by Sphere templates/instances,
-SPH Parameters and SPH Block/Jet instances is original FunDEM artwork: an
+is reproduced below. The icon for sphere packings and instances is original
+FunDEM artwork. It depicts an
 outline circle with one short internal arc. It, the FunDEM application logo
 and approved original toolbar artwork are not Microsoft Fluent artwork.
 The following MIT notice applies to the Fluent assets, not to all
@@ -85,8 +85,8 @@ SOFTWARE.
 ## Historical Lucide Icons attribution
 
 Earlier Render View Fit assets used Lucide `maximize-2` and `focus`.
-The current fourteen toolbar glyphs, including **Fit scene** and **Fit selection**,
-use original FunDEM CAD artwork from the approved preview.
+The fifteen current Render View toolbar glyphs, including **Fit All**,
+**Fit Selection** and **Orbit Selection**, use original FunDEM CAD artwork.
 The retained `licenses/Lucide-Icons-NOTICE.md` and ISC text below document
 earlier bundles. Source: [Lucide Icons](https://github.com/lucide-icons/lucide);
 license reference: [official LICENSE](https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE).

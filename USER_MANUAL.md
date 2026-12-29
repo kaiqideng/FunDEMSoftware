@@ -3,7 +3,8 @@
 [Find a command](#find-a-command) ·
 [Open and prepare a project](#open-and-prepare-a-project) ·
 [Choose where to save files](#choose-where-to-save-files) ·
-[Run events](#run-events) · [Inspect results](#inspect-results) ·
+[Run events](#run-events) · [Project queue](#run-the-project-queue) ·
+[Inspect results](#inspect-results) ·
 [Continue from a solver checkpoint](#continue-from-a-solver-checkpoint)
 
 ## Find a command
@@ -40,13 +41,37 @@ editable analysis objects can be deleted this way.
 
 ## Open and prepare a project
 
-Keep the deployed application folder together and launch `FunDEM.exe`. **File > New Project...** creates a DEM project. Open an existing DEM `.fundem.json` project. Keep its companion data files together. The application uses FunDEMGamma for geometry preprocessing and simulation.
+If you installed FunDEM from the Microsoft Store, open it from the Start
+menu. For a portable installation, extract the entire ZIP and open
+`Windows/FunDEM.exe`. Keep the DLLs, plugins and data folders with the
+executable. The CPU package runs without CUDA. The CUDA package also
+supports GPU and Hybrid execution with a compatible NVIDIA GPU and driver.
 
-Under **Model**, create **Particle Materials**, **Level-set Particle Geometries** and any reusable **Sphere Packings** or **Level-set Particle Packings**. Select a pair under **Sphere-related Contact Material Pairs** or **Level-set Contact Material Pairs**. Under **Property > Damping**, **Damping source** defaults to **From restitution**, with a restitution coefficient of 0.9. Choose **Custom dashpots** to enter explicit coefficients. Switching sources retains the values for both options.
+For a first run, follow [Sphere rebound](EXAMPLE_GUIDE.md#run-sphere-rebound).
+For a new model, choose **File > New Project...** and follow
+[Choose where to save files](#choose-where-to-save-files).
 
-For **Level-set Contact Material Pairs**, enter **Normal stiffness (N/m³)** and **Tangential stiffness (N/m³)** per unit contact area. Zero disables the corresponding spring. **Custom dashpots** uses **Normal damping (N·s/m)** and **Tangential damping (N·s/m)** for the whole pair. **Tangential friction** is dimensionless. Sphere-related pairs use **Sliding** for these fields and specify stiffness in N/m.
+In **Model**, define **Particle Materials** and the **Level-set Particle
+Geometries** you need. Create reusable **Sphere Packings** or **Level-set
+Particle Packings** for groups of particles. A single Level-set particle
+can use a geometry and material directly in an Event.
 
-Under **Bond Materials**, set the numeric coefficients in **Property**. Open **Configuration** to switch on **Fracture** or **Stiffness softening**. Turning on softening also enables fracture. Turning off fracture clears softening.
+Choose the contact family by the two particle types.
+
+| Contact | Definition in Model | Stiffness |
+| --- | --- | --- |
+| Sphere–sphere or sphere–Level-set | **Sphere-related Contact Material Pairs** | **From materials** uses Hertz–Mindlin stiffness. **Custom linear** takes normal, sliding, rolling and torsional stiffnesses in N/m. |
+| Level-set–Level-set | **Level-set Contact Material Pairs** | Enter normal and tangential stiffnesses per unit contact area in N/m³. Zero disables the corresponding spring. |
+
+Select a pair and open **Property > Damping**. **Damping source** defaults
+to **From restitution** with a coefficient of 0.9. Choose **Custom dashpots**
+to specify damping coefficients directly. For Level-set pairs, normal and
+tangential damping are in N·s/m for the whole contact. Switching sources
+preserves both sets of inputs.
+
+Under **Bond Materials**, set the numeric coefficients in **Property**.
+Open **Configuration** to enable **Fracture** or **Stiffness softening**.
+Enabling softening also enables fracture. Disabling fracture clears softening.
 
 Under **File > Built-in Examples**, choose **Small-scale Examples** (5),
 **Medium-scale Examples** (5) or **Large-scale Examples** (4).
@@ -57,9 +82,9 @@ timing and recording intervals.
 
 ## Choose where to save files
 
-At startup and after you close the last project, the tab bar is empty.
-Choose **File > Open Project...** to open a saved project. A tab appears
-only after you open or create a project. Cancelling leaves the tabs unchanged.
+Each tab represents one project. When you start FunDEM or close the last
+project, the tab bar is empty. Choose **File > Open Project...** to open
+an existing project.
 
 To create a project, click **+** or choose **File > New Project...**.
 Enter **Project name** and choose the
@@ -74,7 +99,7 @@ and its companion data together. When importing a solver checkpoint, save
 the continuation project before adding it to the queue.
 
 **Edit > Preferences... > Projects** sets the **Default project directory**.
-Both applications initially suggest `Documents/FunDEM Projects`. A saved
+FunDEM initially suggests `Documents/FunDEM Projects`. A saved
 custom directory takes precedence. Use **Restore Defaults** and **Save**
 to return to the initial location. Existing files stay in place.
 
@@ -84,15 +109,20 @@ Open the saved example to continue its work. To create a separate copy
 without results, use **Save Project As...**.
 
 In **Simulation Plan > Run Preparation**, check **Project directory**,
-**Available space** and **Estimated storage**. The project folder holds
+**Available space** and **Estimated storage**. Each project has
 one `results/` directory and a separate `exports/` directory. Keep each
 project in its own folder.
 
-Older projects open with their saved time step. The first computing Event
-supplies the recording interval if the project has none. For separate State
-and Animation intervals, the smaller valid interval applies. **Save Project**
-writes one interval under Run Preparation and drops the old output path.
-Opening a file alone leaves the original file and its recordings intact.
+For older projects with a common time step, FunDEM uses that value in
+**Run Preparation**. If events use different time steps, FunDEM reports a
+conflict to prevent unintended changes to their durations. If a project
+lacks a shared recording interval, FunDEM uses the interval from the first
+event that advances the simulation. Where separate State and Animation
+intervals are present, it uses the smaller valid interval.
+
+**Save Project** saves the shared interval and removes the previous output
+path from the project settings. Existing recordings keep their original
+timestamps.
 
 ## Run the project queue
 
@@ -154,38 +184,43 @@ are preserved.
 
 ## Run events
 
-An older project may specify different output intervals in individual Events. When no project-wide value
-exists, the first integration Event sets the shared interval. The Project log reports any conversion.
-Review **Run Preparation** before saving. A zero-duration checkpoint does not select the interval.
+In **Simulation Plan**, create an event. In **Add Event** or **Reconfigure
+Event**, enter **Name** and **Steps**. The default is 100,000 steps.
 
+Add particle instances to the event. Choose a packing to place a group of
+particles, or choose **Single Level-set Particle...** to select a geometry
+and material for one particle. Set the initial position, orientation,
+velocity and angular velocity. Particles retain their calculated state
+across events. Apply each external constraint to the event in which it acts.
 
-In **Simulation Plan**, add an Event and add its particle instances. A Packing instance reuses the selected Packing. Choose **Single Level-set Particle...** to place a particle from a geometry and particle material. Set its position, orientation, initial velocity and initial angular velocity in the same form.
+Open **Simulation Plan > Run Preparation** before queueing the project.
 
-Configure external constraints on the Event that uses them. In **Add Event** or **Reconfigure Event**, set **Name** and **Steps**. The default is 100,000 steps.
+- Under **Execution**, choose **Compute mode** and set **Time step (s)**.
+  These settings apply to all Events. CPU and Hybrid use **CPU threads**.
+  GPU and Hybrid use the selected **GPU device**.
+- Under **Output**, set **Output interval (steps)**. The default is
+  1,000 steps. The output interval affects recording frequency and disk use.
+  It leaves the integration step unchanged.
+- Hybrid integrates spheres on the GPU and Level-set particles on the CPU.
+  Contacts and bonds involving a sphere run on the GPU. Interactions between
+  two Level-set particles run on the CPU.
 
-Open **Simulation Plan → Run Preparation** to set the compute mode, **Time step (s)** and **Output interval (steps)** for the whole project. Set **CPU threads** for CPU or Hybrid execution. Projects without a saved thread count use one thread. GPU and Hybrid require a CUDA-enabled build and a compatible NVIDIA device.
+In **Run Preparation > Boundary**, select **Default** for a nonperiodic
+domain based on the initial bounds of all particles, including those added
+in later events. Select **Custom** to enter the minimum and maximum corners
+and enable periodicity along X, Y or Z. On each periodic axis, the domain
+length must exceed twice the maximum contact search distance. Use a
+nonperiodic domain for bonded particles. To confine particles physically,
+add wall geometry.
 
-In **Run Preparation > Boundary**, choose **Default** for a nonperiodic box based on the initial bounds of all particles, including particles introduced later. Choose **Custom** to enter the world-space minimum and maximum corners and enable periodicity independently on X, Y and Z. These settings apply to all Events. On each enabled axis, the period must exceed twice the maximum contact search reach. Use a nonperiodic domain for projects with Bonds. Add wall geometry to model a physical enclosure.
-
-Each Event lasts **Steps** × **Time step (s)**. The default time step is 0.00001 s, so an Event with 100,000 steps lasts 1 s. Check **Time range (s)**, **Step range** and **Frame range** in the Event’s **Information** panel after changing the time step.
+Event duration equals **Steps** × **Time step (s)**. At the default time step
+of 0.00001 s, 100,000 steps represent 1 s. After changing the time step,
+check **Time range (s)**, **Step range** and **Frame range** in the
+event's **Information** panel.
 
 Review the Events in order. Click **Add to Queue**, then **Run** when
 the queue is idle. See [Run the project queue](#run-the-project-queue)
 for pause, termination, continuation and reset.
-
-New recordings store each frame as indexed fields. Plot reads the fields
-needed by the selected curves. Playback reads and checks the complete frame.
-For older supported recordings, opening the saved project uses the original
-stream reader.
-Allow space for decoded data in memory and temporary files on disk.
-
-Older projects with one common Event time step open with that value in
-Run Preparation. If ordinary Events use different time steps, opening stops
-with an error so that no Event duration changes silently. Existing recordings
-retain their original timestamps.
-
-A longer output interval reduces the number of frames saved. It leaves the
-data in each frame unchanged.
 
 FunDEM records Step 0 after the solver first initializes. Later frames are
 recorded at cumulative step multiples of the output interval across all
@@ -250,46 +285,44 @@ two rays for placement.
 
 The search creates no contact force between separated particles. A Bond has
 its own force law. Inspect the count and shape in
-**Results → Animation → Bonds**. Existing contact-only recipes keep their
+**Results > Animation > Bonds**. Existing contact-only recipes keep their
 original selection until you reconfigure them.
 
 ## Inspect results
 
-Open the saved project and select **Results**. Plot data stays at its
-last loaded state until you choose **Reload**. Video, PNG and Excel exports
-use the selection and recorded data accepted when the export starts.
+Choose **File > Open Project...** and select the saved project. In
+**Results**, open **Animation** for playback or **Plot** for analysis.
+Click **Reload** to include frames recorded after you loaded a plot.
 
-Automatic **Resource Usage** updates follow the visible project tab.
-While that tab follows a live run, it adds the byte counts of newly
-committed frames and shared definitions from the verified index. The
-totals include replaced boundary frames still stored on disk.
-Use **Refresh** for a full disk measurement.
+To check memory and disk use for the selected project, click **RAM**,
+**GPU** or **Files** on the status bar. During a run, **Resource Usage**
+estimates the recording size from newly saved frames and shared data.
+Choose **Refresh** to measure disk use directly.
 
-All Events and continuations use the same project directory. For a new
-recording, the app writes the project snapshot, frame index and manifest
-before publishing the results folder. If initialization fails, check
-Console for the error and review the project before retrying.
+All events and continuations share one recording. If initialization fails,
+check the **Console** for details before retrying.
 
 ```text
 Silo/
 ├── Silo.fundem.json
-├── assets/                  imported checkpoint and other inputs
+├── data-*.fundem-data       companion data, when required
+├── assets/                  imported checkpoint, when present
 ├── results/
 │   ├── run.json             recording manifest
 │   ├── frame-index.jsonl    committed frame index
 │   ├── project.json         snapshot of the recorded project
-│   ├── definitions/        shared frame definitions
-│   ├── frames/             recorded frames
-│   ├── animation/           animation files when available
-│   └── checkpoint/          solver restart data
+│   ├── definitions/         shared frame definitions
+│   ├── frames/              recorded frames for Animation and Plot
+│   ├── analysis.json        saved analysis settings, when available
+│   └── checkpoint/          restart data, when available
 └── exports/
     ├── animation/           MP4 videos and PNG scene images
     ├── plots/               CSV data and PNG, SVG or PDF figures
     └── state/               Frame Projects, instances and workbooks
 ```
 
-Export folders are created as needed. When moving a project, keep the
-whole project directory together.
+Export folders are created as needed. Keep the whole project folder together.
+Changing an export location leaves the recording in `results/`.
 
 ### Play and inspect a recording
 
@@ -318,9 +351,9 @@ If the tracked particle is absent or hidden, the tool reports it as unavailable.
 
 ### Choose an export
 
-With **Results** active, use **Export** for recorded frames. Check
-the recording and frame number or range before saving. These commands use
-the recorded scene even when a Plot is visible.
+In **Results**, choose **Export** for videos, images, particle data or
+a frame project. These commands use the recorded scene even when a plot is
+visible. To export a chart or its data, use the plot toolbar.
 
 | Output | Command | Selection |
 | --- | --- | --- |
@@ -371,25 +404,23 @@ within each instance. The default workbook directory is `exports/state/`.
 
 ### Inspect contacts and plots
 
-Expand **Animation → Contacts** and select the pair directly by its two instance names. Its Property shows the contact type. For sphere–sphere contacts, **Center-to-center cylinder** joins the two centers using the nearest periodic image. Sphere–Level-set and Level-set–Level-set contacts use disks centered at their recorded points and perpendicular to their normals.
+Expand **Animation > Contacts** and select the pair directly by its two instance names. Its Property shows the contact type. For sphere–sphere contacts, **Center-to-center cylinder** joins the two centers using the nearest periodic image. Sphere–Level-set and Level-set–Level-set contacts use disks centered at their recorded points and perpendicular to their normals.
 
-Under **Animation → Bonds**, choose **Bond cylinder** to see each bond centered at its recorded point and aligned with its normalized normal. The full height is the recorded equivalent length (reference length). **Display size** and **Scale by value** affect only the cylinder radius. Choose **Point-normal disk** to see a disk perpendicular to the same normal.
+Under **Animation > Bonds**, choose **Bond cylinder** to see each bond centered at its recorded point and aligned with its normalized normal. The full height is the recorded equivalent length (reference length). **Display size** and **Scale by value** affect only the cylinder radius. Choose **Point-normal disk** to see a disk perpendicular to the same normal.
 
 In **Results**, click **+** beside **Plot**. Choose **Time history**, **XY curve**,
 **Scatter** or **Histogram** directly. For **Uniaxial compression** or
 **Three-point bending**, open **Mechanical Tests**. Both tests let you set up
 the first curve while creating the chart. All charts appear under **Plot**.
 
-To add several curves in one read, choose **Add another** after each definition except the last. Choose **Apply** to load the batch. **Cancel** discards the pending definitions.
+To create several curves together, choose **Add another** after each
+curve except the last. Choose **Apply** to load all curves. **Cancel**
+discards the pending changes.
 
-Time histories for the same recording, objects and quantity can reuse previously calculated components and statistics. This in-memory cache is bounded and follows the recorded frame sequence. Use **Reload** to include newly committed frames.
-
-Choose **Data Table** or **Chart** to switch the Plot view. **Copy** and
-**Ctrl+C** copy selected table cells. **Reload** updates the accepted
-samples from the recording.
-
-The project restores the saved presentation for the same recording.
-Use **Reload** to read the Plot data.
+Switch between **Data Table** and **Chart** to view the same samples.
+Select cells and choose **Copy** or press **Ctrl+C** to copy their values.
+When you reopen a project, FunDEM restores the saved plot settings.
+Choose **Reload** to read the data or include newly recorded frames.
 
 In any workspace, use **X-axis ruler**, **Y-axis ruler** and **Z-axis ruler** in the Render View toolbar to show any combination of axes. Each ruler measures signed distances in meters from the world origin. Tick spacing adjusts as you zoom. Turn all three off to restore the lower-left orientation triad.
 
@@ -427,7 +458,7 @@ Exported PNG images and MP4 videos include the same rulers or orientation triad.
   its controls. Change the length, thickness, tick count or significant
   digits, or use **Reset position**.
   Clear length or tick count for automatic sizing.
-- Render View color legends in Simulation and Results default to **SI**
+- Render View color legends in Simulation Plan and Results default to **SI**
   units (m/s, m, N, Pa, J). Under **Advanced > Unit scaling**, choose
   **Auto** for SI prefixes or **Scientific** for a shared power of ten.
   Saved choices are preserved. PNG and MP4 captures use the selected units
@@ -438,7 +469,7 @@ Exported PNG images and MP4 videos include the same rulers or orientation triad.
 
 ### Edit several animation objects
 
-Select rows in **Results → Animation** within **Particle Instances**, **Contacts** or
+Select rows in **Results > Animation** within **Particle Instances**, **Contacts** or
 **Bonds**. Use Ctrl-click to toggle individual rows, Shift-click for a range,
 or Ctrl+A with the tree focused to select the current category. A plain click
 starts a new selection. Ctrl-click and Shift-click across categories leave the
@@ -460,16 +491,15 @@ that row. Visibility stays independent of opacity and the other categories.
 Use this workflow to create a separate project. To resume the same project,
 see [Continue or start over](#continue-or-start-over).
 
-A fixed wall and a moving solid can refer to the same native checkpoint material. All aliases of the
-same material pair must use identical parameters within each contact family. If a conflict is reported,
-edit the conflicting pair before continuing. Sphere-related and Level-set parameters remain independent.
-For sphere contact, the largest sphere radius must be smaller than the minimum positive signed distance
-on the six faces of each participating Level-set grid. A padding count alone cannot establish clearance.
+Checkpoint import requires a build with HDF5 support. Keep the original
+checkpoint available until you save the new project.
 
-
-1. Choose **Import > Solver Checkpoint (FSTART)...** and select a `restart.fstart` checkpoint created by FunDEMGamma. The checkpoint opens in **Results**.
-2. Switch to **Simulation Plan** and add an Event after the imported State. Set **Steps** for the new Event. Gravity defaults to the checkpoint value.
+1. Choose **Import > Solver Checkpoint (FSTART)...** and select the
+   FunDEMGamma `.fstart` file. The checkpoint opens in **Results**.
+2. Switch to **Simulation Plan** and add an event after **Imported State**.
+   Set **Steps**. Gravity defaults to the value stored in the checkpoint.
 3. Review the time step, restored boundary and compute mode in **Run Preparation**.
+   Define external loads and prescribed motions for the new event.
 4. Save the project. Select **Add to Queue**, then **Run** if the queue is idle.
 
 The first save of an imported checkpoint and each **Save Project As** copy
@@ -477,4 +507,18 @@ and verify the native `.fstart` file in the new project's `assets/` folder.
 Keep `assets/` with the project when moving it. Older projects retain their
 external checkpoint references until you use **Save Project As**.
 
-FunDEMGamma restores the saved boundary corners, periodic axes, particle state, contact springs and Bond history. The imported bounds and axes are available in **Run Preparation**. Keep the original periodic axes and bounds on those axes to continue the saved periodic contacts. Define any external load or motion callbacks needed for subsequent steps in the continuation Event. The continuation starts at step and time zero. Its first recorded frame contains the contacts and forces recalculated during initialization.
+FunDEMGamma restores the domain bounds, periodic axes, particle states,
+contact springs and bond history. Preserve the original periodic axes and
+bounds along those axes to continue the saved periodic contacts. Time and
+step numbering restart at zero. The first frame shows the contacts and
+forces recalculated during initialization.
+
+### Resolving import issues
+
+- A fixed wall and a moving solid may share a checkpoint material. If
+  multiple definitions refer to the same material pair, use identical
+  parameters within each contact family. Sphere-related and level-set
+  definitions remain independent.
+- For sphere contacts, the minimum positive signed distance on the six
+  faces of each participating level-set grid must exceed the largest
+  sphere radius. Check the actual distances when adjusting grid padding.

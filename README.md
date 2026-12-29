@@ -1,6 +1,6 @@
 # FunDEM and FunDEMSPH
 
-**FunDEM** uses the discrete element method (DEM) to simulate how particles move, collide and break apart. A model can combine spheres with irregular particles represented by level sets.
+**FunDEM** uses the discrete element method (DEM) to simulate particle motion, contact and bond fracture. A model can combine spheres with irregular particles represented by level sets.
 
 **FunDEMSPH** couples smoothed particle hydrodynamics (SPH) with DEM. Use it to study free surfaces, water jets and forces exchanged between fluids and moving solids.
 
@@ -28,7 +28,7 @@ GPU execution uses one NVIDIA GPU with compute capability 7.5 or later. Use a dr
 
 ## Run your first example
 
-1. Choose **File → Built-in Examples**. In FunDEM, open **Small-scale Examples → Sphere rebound**. In FunDEMSPH, open **Water impact on a square column**.
+1. Choose **File → Built-in Examples**. In FunDEM, open **Small-scale Examples → Sphere rebound**. In FunDEMSPH, open **Water jet impact on a plate**.
 2. In **Simulation Plan → Run Preparation**, choose **CPU** under **Execution → Compute mode** for your first run. Keep the example's time step and output interval.
 3. Click **Add to Queue**, then **Run**. Projects run one at a time in queue order.
 4. Open **Results → Animation** to replay the motion. For a plot of the sphere's height, follow [Sphere rebound](EXAMPLE_GUIDE.md#run-sphere-rebound).
@@ -40,7 +40,7 @@ GPU execution uses one NVIDIA GPU with compute capability 7.5 or later. Use a dr
 
 ## Reopen or continue a project
 
-Choose **File → Open Project...** and select the `.fundem.json` file. Both applications automatically load matching frames from the project's `results/` folder. Keep the whole project folder together when moving it. Manual exports default to the adjacent `exports/` folder.
+Choose **File → Open Project...** and select the `.fundem.json` file. Both applications load matching frames from the project's `results/` folder. Keep the whole project folder together when moving it. Manual exports default to the adjacent `exports/` folder.
 
 - **Pause** and **Resume** control the active calculation.
 - **Terminate** ends the run at a completed step and saves a restart point. Add an unfinished project with a valid restart point to the queue again to continue it.
@@ -48,10 +48,10 @@ Choose **File → Open Project...** and select the `.fundem.json` file. Both app
 
 ## Guides
 
-| Application | User manual | Built-in examples |
-| --- | --- | --- |
-| FunDEM | [Model setup, simulation and results](USER_MANUAL.md) | [14 DEM projects](EXAMPLE_GUIDE.md) |
-| FunDEMSPH | [Fluid settings and coupled simulations](FunDEMSPH/USER_MANUAL.md) | [4 SPH projects](FunDEMSPH/EXAMPLE_GUIDE.md) |
+| Application | User manual | Built-in examples | Solver |
+| --- | --- | --- | --- |
+| FunDEM | [Model setup, simulation and results](USER_MANUAL.md) | [14 DEM projects](EXAMPLE_GUIDE.md) | [Execution modes and restart options](FUNDEM_CORE.md) |
+| FunDEMSPH | [Fluid settings and coupled simulations](FunDEMSPH/USER_MANUAL.md) | [4 SPH projects](FunDEMSPH/EXAMPLE_GUIDE.md) | [Fluid and solid coupling](FunDEMSPH/FUNDEM_CORE.md) |
 
 Both applications use the open-source [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma) computational core. FunDEMSPH uses [SPHinXsys](https://github.com/Xiangyu-Hu/SPHinXsys) for fluid dynamics.
 

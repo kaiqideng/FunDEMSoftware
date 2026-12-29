@@ -36,16 +36,14 @@ expansion and submenu chevrons, and explicitly enabled parameter help.
 Standard checkbox controls use Qt Fusion's original 16 px indicators; no
 duplicate Checkbox SVG assets are bundled or used to redraw checkboxes.
 The active Box Edit, Calculator and Data Histogram workspace assets are stock
-SVGs from the same commit. All fourteen Render View action glyphs, including
-Fit scene and Fit selection, use original FunDEM CAD artwork. The retained
+SVGs from the same commit. The Render View action glyphs, including
+Fit All and Fit Selection, use original FunDEM CAD artwork. The retained
 `licenses/Lucide-Icons-NOTICE.md` records historical attribution for earlier
 Fit assets.
 
-LS Geometry, LS Particle Templates and LS Particle Instances share `block.svg`
-through `UiIcon::Block`. It preserves the Cube 20 Regular previously used for
-solid instances. Sphere Templates, Sphere Particle Instances, SPH Parameters
-and SPH Block/Jet Instances share the original FunDEM `sphere.svg` through
-`UiIcon::Sphere`; that artwork is not a Microsoft Fluent asset.
+Level-set geometries, packings and particle instances use the Cube 20 Regular
+glyph in `block.svg`. Sphere packings and instances use the original FunDEM
+sphere icon. Run Preparation uses the Settings icon.
 Events use the stock Animal Paw Print 20 Regular. Particle External Constraints
 use the stock Link 20 Regular. Addable collection rows stay iconless.
 
@@ -67,15 +65,15 @@ fills and common control dimensions.
 | fit.svg, fit-selection.svg | Distinct original CAD framing glyphs from the approved toolbar preview |
 | axis-ruler-x.svg, axis-ruler-y.svg, axis-ruler-z.svg | Original FunDEM ruler glyphs with arrowheads, graduations and axis letters drawn as paths |
 | sphere.svg | One circle and a short lower-right inner circular arc; 20-unit view box, 1-unit strokes and rounded arc endpoints |
+| orbit-selection.svg | Original FunDEM cube with two curved arrows |
 | reset-camera.svg | Circular reset arrow |
 | view-isometric.svg | Shared isometric cube with gray face fills |
 | view-front.svg, view-back.svg, view-left.svg, view-right.svg, view-top.svg, view-bottom.svg | One fixed cube outline with a highlighted visible or hidden face; hidden-face views use two short dashed edges |
-| orthographic.svg | Parallel projection outline with neutral gray fills |
-| grid-xy.svg | Horizontal 2 x 2 rhombus used for the SPH Domain |
+| orthographic.svg | Two parallel arrows pointing at a shaded projection plane |
+| grid-xy.svg | Horizontal 2 x 2 rhombus retained in the icon registry |
 | bonds.svg | User-defined three-cell honeycomb: three hollow hexagons sharing edges, two above and one below; 24-unit view box and neutral #212121 strokes |
 
-All fourteen Render View icons come from the approved original FunDEM CAD
-preview. They use 24-unit view boxes, 1.5-unit outlines and gray face fills
+All fifteen Render View icons use original FunDEM CAD artwork. They use 24-unit view boxes, 1.5-unit outlines and gray face fills
 expressed through SVG opacity. English names appear in shared tooltips and
 accessibility. The set reuses the 16 px glyph, 28 px button, 2 px internal gap
 and DPI-aware renderer.

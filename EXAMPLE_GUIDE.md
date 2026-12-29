@@ -1,29 +1,28 @@
-# FunDEM 2.0.1 Examples
+# FunDEM 2.0.1 example guide
 
 [Run Sphere rebound](#run-sphere-rebound) ·
 [Small-scale projects](#small-scale-examples) ·
 [Medium-scale projects](#medium-scale-examples) ·
 [Large-scale projects](#large-scale-examples)
 
-Open **File → Built-in Examples → Small-scale Examples → Sphere rebound** to try a complete
-run with one sphere and one fixed floor.
+FunDEM includes 14 examples organized by model size. Start with
+**Sphere rebound** to run a simulation and plot a particle trajectory.
 
-Each example uses `Built-in/<example name>/` directly under **Default project
-directory**. The initial location is `Documents/FunDEM Projects`.
-Each example records to `results/` inside its project folder when the run
-starts. Open the saved project to inspect its frames or continue from a
-matching checkpoint. Use **Save Project As** for an independent copy.
-Manual exports default to the sibling `exports/` directory.
+FunDEM stores each example in `Built-in/<example name>/` under the default
+project directory, initially `Documents/FunDEM Projects`. Open the saved
+project to review or continue a run. Use **Save Project As...** to create
+a separate copy without results. Each project stores its recording in
+`results/`. Manual exports go to `exports/` by default.
 
 ## Run Sphere rebound
 
-1. In **Simulation Plan → Run Preparation**, keep **CPU** with one thread or choose
-   your preferred execution mode. Keep **Time step (s)** at 0.0001 for
-   Sphere rebound. The folder is `Built-in/Sphere rebound/`.
+1. Choose **File > Built-in Examples > Small-scale Examples > Sphere rebound**.
+   In **Simulation Plan > Run Preparation**, check **Compute mode**. The model
+   runs on one CPU thread by default. Keep **Time step (s)** at 0.0001.
 2. Choose **Add to Queue**, then **Run** if the queue is idle. Run
    Preparation locks when the project joins the queue.
 3. In **Results**, play the animation. To plot the bounce, choose
-   **Plot + → Time history**, select **Particle Instances** as the data source,
+   **Plot + > Time history**, select **Particle Instances** as the data source,
    and add the Plot.
 4. Use **Curves +** under the new Plot. Select **Sphere** under **Objects**,
    **Position (m)** as the quantity, and **Z** as the component. Keep **Mean**
@@ -33,7 +32,10 @@ The sphere starts from rest with its center at 0.500 m above a horizontal
 floor at z = 0. It reaches the floor at about 0.32 s and rebounds to a
 center height near 0.50 m at about 0.64 s. The reference CPU run records
 0.49996 m at 0.640 s. The tutorial's soft linear contact spring allows visible
-overlap with the floor during impact. The calculation runs for 2 s and records one replay frame every 0.05 s. The run records the sphere’s kinetic energy at every integration step, including step zero. At the completed Drop Event, **Results** opens the **Kinetic energy** Plot.
+overlap with the floor during impact. The 2 s run produces 41 replay
+frames spaced 0.05 s apart. This example also samples kinetic energy
+at every integration step. Both series include step zero. When the Drop
+Event ends, **Results** opens the **Kinetic energy** Plot.
 
 | Setting | Value |
 | --- | ---: |
@@ -50,8 +52,9 @@ overlap with the floor during impact. The calculation runs for 2 s and records o
 
 ## Small-scale examples
 
-Open these five projects from **File → Built-in Examples → Small-scale Examples**.
-Use **Run Preparation → Add to Queue → Run** to compute a case.
+Open these five projects from **File > Built-in Examples > Small-scale Examples**.
+Review **Simulation Plan > Run Preparation**. Choose **Add to Queue**,
+then **Run** when the queue is idle.
 
 | Example | Duration | Time step (s) | Output interval (steps) |
 | --- | ---: | ---: | ---: |
@@ -67,7 +70,7 @@ Three identical level-set blocks start at rest, each 0.12 m from the high
 end of its ramp, measured along the slope. The blue, green and orange
 blocks share the same geometry and material. Only the slope angle differs.
 
-The sliding friction coefficient of 0.30 gives an ideal Coulomb threshold
+The tangential friction coefficient of 0.30 gives an ideal Coulomb threshold
 of about 16.7°. The 12° block should stay near its starting point. The
 18° block should slide more slowly than the 20° block. In **Results**,
 compare each slider's displacement from its own starting position.
@@ -98,34 +101,38 @@ linear and angular velocities. The lowest surface node touches the floor.
 | Setting | Value |
 | --- | ---: |
 | Normal stiffness per unit area | 2.56 × 10¹⁰ N/m³ |
-| Sliding stiffness per unit area | 1.28 × 10¹⁰ N/m³ |
-| Sliding friction coefficient | 0.6 |
+| Tangential stiffness per unit area | 1.28 × 10¹⁰ N/m³ |
+| Tangential friction coefficient | 0.6 |
 | Restitution coefficient | 0.6 |
 | Integration step | 0.0001 s |
 | Duration | 600,000 steps (60 s) |
 | Output interval | 500 steps (0.05 s) |
 
-The level-set stiffnesses use the contact-area conversion from the
+The example adapts the stiffnesses from the
 [MercuryDPM Gömböc reference](https://bitbucket.org/mercurydpm/mercurydpm/src/02e8468643b2700c75f4048a0d649faa9c22df7e/Drivers/Clump/Gomboc/Gomboc.cpp#lines-127:142).
+FunDEM specifies Level-set stiffness per unit area. The active contact
+area changes as the body rocks, so matching the reference trajectory
+requires a separate comparison.
 
 ## Medium-scale examples
 
-Open these five cases from **File → Built-in Examples → Medium-scale Examples**.
-They default to **GPU** on device 0 when available, subject to your execution preference.
+Open these five cases from **File > Built-in Examples > Medium-scale Examples**.
+They default to **GPU** on device 0 when available. A saved execution
+preference can override the default. Check **Compute mode** before running.
 Add the project to the queue to run the full sequence. All five cases record
 one frame every 0.05 s of simulated time. Choose 20 fps and 1x speed in
 **Export > Animation (MP4)...** to match the recording cadence.
 
 - **Dry granular column collapse** uses 29,335 mobile glass spheres of
   5 mm diameter, fixed rough-bed spheres and an upward-moving gate.
-  The solver settles the bed for 1 s, raises the gate and follows the flow
-  for 2 s from the start of gate motion. Use the gate start as the time
-  origin and the profile 5 mm above the rough-bed datum to compare runout
-  with the experiment. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
+  The bed settles for 1 s. The gate then rises and the column collapses
+  over the next 2 s. To compare runout with the experiment, measure time
+  from the start of gate motion and track the front 5 mm above the
+  rough bed. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
 - **Sphere–cylinder drum mixing** uses 11,000 spheres and 11,000 Level-set
   particles representing cylinders of aspect ratio 1 with 642 surface nodes each. The 700 mm drum
-  rotates at 45 rpm for 30 s. Use a 36 mm sampling grid and the source's
-  count-weighted Lacey index for a comparison with Figure 9.
+  rotates at 45 rpm for 30 s. For comparison with Figure 9, use a 36 mm
+  sampling grid and the count-weighted Lacey index described in the paper.
   [Jiang et al., 2023](https://doi.org/10.1016/j.powtec.2023.118653)
 - **Steel–wood drum segregation** follows the loading and rotation of
   [Maione et al., Test A](https://doi.org/10.1016/j.powtec.2016.10.073).
@@ -135,10 +142,11 @@ one frame every 0.05 s of simulated time. Choose 20 fps and 1x speed in
   for settling. Both durations are modeling choices.
   The wood pellets are 6 mm in diameter and 12 mm long. Each uses one
   Level-set geometry in place of the paper's three-sphere model. The steel
-  spheres are 5.4 mm in diameter. The two charges are approximately 0.2 kg
-  and 1 kg, respectively.
+  spheres are 5.4 mm in diameter. The wood pellets have a total mass of about
+  0.2 kg and the steel spheres a total mass of about 1 kg.
   At 2 s the drum starts rotating at 30 rpm for 16 s (eight turns).
-  The example uses a 25 µs step and 20 frames per second. Its CPU fallback uses eight threads.
+  The time step is 25 µs. The example records 20 frames per simulated
+  second and uses eight threads in CPU mode.
   Project times 2, 3, 4 and 18 s correspond to 0, 1, 2 and 16 s of rotation.
   Compare the bottom and end views at those times and the final top view with
   [Figures 2.22–2.23](https://docnum.univ-lorraine.fr/public/DDOC_T_2017_0088_MAIONE.pdf#page=115).
@@ -161,8 +169,9 @@ before running.
 ### Elastic sheet twisting
 
 Choose **Elastic sheet twisting (720°)** to see a sheet fold against
-itself. A single square layer of 371 × 186 spheres (2 mm diameter)
-connects two rigid Level-set rods. The left rod stays fixed. The project
+itself. The sheet consists of 371 × 186 spheres, each 2 mm in diameter,
+arranged on a square lattice between two rigid level-set rods. The left
+rod stays fixed. The project
 uses GPU execution by default. For a CPU-only build, choose **CPU** in
 **Run Preparation** before running.
 
@@ -181,9 +190,9 @@ disk space for a full recording.
 
 ## Large-scale examples
 
-Choose **File → Built-in Examples → Large-scale Examples**. Save the working
+Choose **File > Built-in Examples > Large-scale Examples**. Save the working
 copy on a drive with space for the recording. All four projects default to **GPU** on device 0.
-Check the device in **Simulation Plan → Run Preparation**. A saved execution
+Check the device in **Simulation Plan > Run Preparation**. A saved execution
 preference can override the default. A CPU-only build uses **CPU**. Choose **Add to Queue** and **Run**.
 Use **Pause** for a temporary stop after a complete step.
 The first recorded frame is at step zero. The next scheduled frame appears
@@ -196,7 +205,7 @@ after the interval below.
 | Rock avalanche | 50,000 | 4 s | 25 µs | 2,000 | 81 |
 | Pellet percolation in a coke bed | 67,405 | 11 s | 10 µs | 5,000 | 221 |
 
-Each row excludes walls and actuators. The recording cadence is 20 frames
+Particle counts exclude walls and actuators. Each project records 20 frames
 per simulated second. Contact counts and memory use can rise significantly
 as particles settle. In Results, adjust wall opacity to see the interior.
 
@@ -234,4 +243,4 @@ allows another 0.5 s of settling. The bottom plate and end wall then
 move 200 mm over 10 s. Follow the pellets near the moving wall. The
 20 mm/s speed accelerates this demonstration relative to the 1, 2 and
 4 mm/s cases in [Yu and Saxén (2012)](https://doi.org/10.2355/isijinternational.52.788).
-This is a 1.1 million step run. Allow for a long calculation even on a GPU.
+The full sequence takes 1,100,000 steps. Allow for a long calculation even on a GPU.
