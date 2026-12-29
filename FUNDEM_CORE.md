@@ -45,5 +45,5 @@ for the full procedure.
 ## Solver source
 
 The Windows packages include the compiled solver. For reproducibility,
-refer to the [solver revision used in this release](https://github.com/kaiqideng/FunDEMGamma/commit/e11e9d86ea7bda9cf4db3e8fe267a04b829240a3).
+refer to the [solver revision used in this release](https://github.com/kaiqideng/FunDEMGamma/commit/c72486642b159fef138b0482538539ceb34c0449).
 For C++ model development, see the [FunDEMGamma guides](https://github.com/kaiqideng/FunDEMGamma/tree/main/doc).

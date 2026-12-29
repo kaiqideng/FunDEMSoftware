@@ -255,10 +255,11 @@ The `local_index` is the particle number within that instance, starting at 0.
 The CSV also gives the torque reference point, the fluid load sample time
 and the wall motion time.
 
-After the calculation finishes, check for `results/animation/coupling.pvsm`.
-If present, open ParaView 6.1 and choose **File > Load State** to load this
-file and play the synchronized fluid and solid sequences. Keep the files
-in `animation/` together. This export requires a build with HDF5 support.
+To play the synchronized fluid and solid frames in ParaView 6.1, choose
+**File > Load State** and open `results/animation/coupling.pvsm`. Both
+sequences use the timestamps shown in **Results**. When you resume a
+calculation, new frames continue on the same timeline. Keep the entire
+`animation/` folder together. This export requires a build with HDF5 support.
 
 The checkpoint in `results/checkpoint/` represents the state at the last
 completed step, which may fall between frames. Select `restart.fstart` for
