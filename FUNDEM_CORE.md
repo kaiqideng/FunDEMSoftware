@@ -1,11 +1,11 @@
 # FunDEMGamma computation core
 
-FunDEM 2.0 links the open-source [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma) core in process. FunDEMGamma
+FunDEM 2.0.1 links the open-source FunDEMGamma core in process. FunDEMGamma
 provides DEM geometry and signed-distance fields, particle state, contact
 search and constitutive response, Bond response, and integration. The desktop
 owns project authoring, accepted Event transactions, Event-specific external
 loads and prescribed motion, and its Results archive. It runs sphere and
-Level-set DEM.
+Level-set DEM. Use FunDEMSPH for coupled SPH–DEM projects.
 
 ## Build and backend selection
 
@@ -23,7 +23,11 @@ the required transfers and combines the contact contributions.
 
 ## Native checkpoint and workbench archive
 
-An HDF5-enabled build exposes **File > Import State** for a compatible
+Requeueing an unfinished project uses its saved restart state. The project
+clock and frame schedule continue across the interruption. Importing a
+checkpoint into a separate project starts a new local clock and recording.
+
+An HDF5-enabled build exposes **Import > Solver Checkpoint (FSTART)...** for a compatible
 FunDEMGamma `.fstart` checkpoint. The desktop calls
 `DEMSolver::loadFastStart()` on a fresh solver. It binds the restored
 particle, material, geometry and Bond rows to the project before preparing the
@@ -38,11 +42,9 @@ HDF5 C SDK. Set `FUNDEM_SOFTWARE_REQUIRE_FAST_START=ON` to make the native
 checkpoint capability a configure-time requirement.
 
 The desktop Results archive indexes the frames used by Animation, Plot and
-object state workbook export. **Export State Project** copies a complete frame into a
+object state workbook export. In Results, **Export > Frame Project...** copies a complete DEM frame into a
 workbench project for visual inspection. Native continuation uses the
 FunDEMGamma checkpoint.
 
-See the [user manual](USER_MANUAL.md) for the desktop workflow and the
-[validation index](validation/) for numerical comparisons. The releases include
-the upstream [FunDEMGamma license](licenses/FunDEMGamma-LICENSE.txt) and
-[copyright notice](licenses/FunDEMGamma-COPYRIGHT.txt).
+See [Continue from a solver checkpoint](USER_MANUAL.md#continue-from-a-solver-checkpoint)
+for the project workflow. The package includes the FunDEMGamma license and notices.

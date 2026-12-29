@@ -1,16 +1,27 @@
-# FunDEM 2.0 Examples
+# FunDEM 2.0.1 Examples
 
-Open **File → Open Project → Small-scale Examples → Sphere rebound** to try a complete
-run with one sphere and one fixed floor. Each opening creates an independent,
-editable copy. Use **File → Save Project As...** to keep the copy in a folder
-you choose.
+[Run Sphere rebound](#run-sphere-rebound) ·
+[Small-scale projects](#small-scale-examples) ·
+[Medium-scale projects](#medium-scale-examples) ·
+[Large-scale projects](#large-scale-examples)
+
+Open **File → Built-in Examples → Small-scale Examples → Sphere rebound** to try a complete
+run with one sphere and one fixed floor.
+
+Each example uses `Built-in/<example name>/` directly under **Default project
+directory**. The initial location is `Documents/FunDEM Projects`.
+Each example records to `results/` inside its project folder when the run
+starts. Open the saved project to inspect its frames or continue from a
+matching checkpoint. Use **Save Project As** for an independent copy.
+Manual exports default to the sibling `exports/` directory.
 
 ## Run Sphere rebound
 
-1. In **Simulation → Run Preparation**, keep **CPU** with one thread or choose
-   your preferred execution mode. Set the output directory if needed.
-2. Select **Submit** on the **Drop** Event, then select **Run**. Run
-   Preparation locks when execution starts.
+1. In **Simulation Plan → Run Preparation**, keep **CPU** with one thread or choose
+   your preferred execution mode. Keep **Time step (s)** at 0.0001 for
+   Sphere rebound. The folder is `Built-in/Sphere rebound/`.
+2. Choose **Add to Queue**, then **Run** if the queue is idle. Run
+   Preparation locks when the project joins the queue.
 3. In **Results**, play the animation. To plot the bounce, choose
    **Plot + → Time history**, select **Particle Instances** as the data source,
    and add the Plot.
@@ -37,137 +48,10 @@ overlap with the floor during impact. The calculation runs for 2 s and records o
 | Replay output interval | 500 steps (0.05 s) |
 | Kinetic energy interval | 1 step (0.0001 s) |
 
-## Large-scale examples
-
-Choose **File → Open Project → Large-scale Examples**. Save the working
-copy on a drive with space for the recording. All four projects start with
-four CPU threads. To use a CUDA build, select **GPU** and a device under
-**Simulation → Run Preparation**. Submit through the last Event. For a
-short startup check, choose a 10-step run budget before selecting **Run**.
-The first recorded frame is at step zero. The next scheduled frame appears
-after the interval below.
-
-| Project | Moving particles | Duration | Time step | Steps per frame | Frames including step zero |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Silo discharge | 300,000 | 2 s | 4 µs | 12,500 | 41 |
-| Irregular sand packing | 100,000 | 3 s | 100 µs | 500 | 61 |
-| Rock avalanche | 50,000 | 4 s | 25 µs | 2,000 | 81 |
-| Pellet percolation in a coke bed | 67,405 | 11 s | 10 µs | 5,000 | 221 |
-
-Each row excludes walls and actuators. The recording cadence is 20 frames
-per simulated second. Contact counts and memory use can rise significantly
-as particles settle. In Results, adjust wall opacity to see the interior.
-
-### Silo discharge
-
-Six colored layers of 50,000 spheres settle for 0.25 s. The slide gate
-opens over 0.05 s. Watch which layers reach the receiving bin first over
-the next 1.7 s. The adapted benchmark uses a 125 mm barrel diameter and
-200 mm overall silo height, half the corresponding dimensions in
-[Berger, Section 11.2, Table 11.3](https://rbberger.github.io/assets/files/phd_dissertation.pdf#page=156).
-The outlet remains 40 mm across and the grains are 1.4 mm in diameter.
-The population and integration step differ from the original benchmark.
-
-### Irregular sand packing
-
-One grain geometry supplies 127 surface nodes per particle. The model
-uses a reconstructed initial packing and the sand geometry from the
-[GeoTaichi granular assembly example](https://github.com/Yihao-Shi/GeoTaichi/tree/6cae5a6998c4f0be9f59b5615bf2e26857df824f/examples/dem/LevelSet/GranularAssemble/test2).
-The six wall planes enclose a 15 × 7.5 × 30 m volume. Plot mean vertical
-position and kinetic energy over the settling interval. The imported
-grains and wall fields are included with the project.
-
-### Rock avalanche
-
-Ten bands of 5,000 irregular particles descend a 45° chute onto a 6.5 m
-horizontal bed. Each band has its own shape and initial color. Follow
-their order at the slope transition and the final spread along X. This
-idealized channel illustrates gravity-driven motion on a change of slope.
-
-### Pellet percolation in a coke bed
-
-First settle 1,111 irregular coke particles in nine shapes for 0.5 s.
-The second Event adds 66,294 spherical pellets, 3 mm in diameter, and
-allows another 0.5 s of settling. The bottom plate and end wall then
-move 200 mm over 10 s. Follow the pellets near the moving wall. The
-20 mm/s speed accelerates this demonstration relative to the 1, 2 and
-4 mm/s cases in [Yu and Saxén (2012)](https://doi.org/10.2355/isijinternational.52.788).
-This is a 1.1 million step run. Allow for a long calculation even on a GPU.
-
-## Medium-scale examples
-
-Open these five cases from **File → Open Project → Medium-scale Examples**.
-Submit through the last Event to run the full sequence. All five cases record
-one frame every 0.05 s of simulated time. Choose 20 fps and 1x speed in
-**Export Video (MP4)** to match the recording cadence.
-
-- **Dry granular column collapse** uses 29,335 mobile glass spheres of
-  5 mm diameter, fixed rough-bed spheres and an upward-moving gate.
-  The solver settles the bed for 1 s, raises the gate and follows the flow
-  for 2 s from the start of gate motion. Use the gate start as the time
-  origin and the profile 5 mm above the rough-bed datum to compare runout
-  with the experiment. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
-- **Sphere–cylinder drum mixing** uses 11,000 spheres and 11,000 Level-set
-  particles representing cylinders of aspect ratio 1. The 700 mm drum
-  rotates at 45 rpm for 30 s. Use a 36 mm sampling grid and the source's
-  count-weighted Lacey index for a comparison with Figure 9.
-  [Jiang et al., 2023](https://doi.org/10.1016/j.powtec.2023.118653)
-- **Steel–wood drum segregation** follows the loading and rotation of
-  [Maione et al., Test A](https://doi.org/10.1016/j.powtec.2016.10.073).
-  The closed drum has a 120 mm bore and a 135 mm internal length.
-  The drum stays fixed while 520 wood pellets settle for 1 s. At 1 s the
-  project adds 1,516 steel spheres above the wood and allows another 1 s
-  for settling. Both durations are modeling choices.
-  The wood pellets are 6 mm in diameter and 12 mm long. Each uses one
-  Level-set geometry in place of the paper's three-sphere model. The steel
-  spheres are 5.4 mm in diameter. The two charges are approximately 0.2 kg
-  and 1 kg, respectively.
-  At 2 s the drum starts rotating at 30 rpm for 16 s (eight turns).
-  The example uses eight CPU threads, a 25 µs step and 20 frames per second.
-  Project times 2, 3, 4 and 18 s correspond to 0, 1, 2 and 16 s of rotation.
-  Compare the bottom and end views at those times and the final top view with
-  [Figures 2.22–2.23](https://docnum.univ-lorraine.fr/public/DDOC_T_2017_0088_MAIONE.pdf#page=115).
-  Look for wood near both ends and steel near the center. The initial
-  positions and Level-set contact stiffnesses are model approximations.
-
-### Brazil nut segregation
-
-Open **Brazil nut segregation** and submit through **Shake**. The first
-three Events add the lower bed, the nut and the upper bed. At 1.2 s the box
-starts vibrating vertically at 20 Hz with a 4 mm displacement amplitude.
-The run ends at 8 s. The 10 µs time step and 5,000-step output interval
-give 161 frames including step zero.
-
-In **Results**, plot the Z position of **Nut** and the mean Z position
-of **Upper bed**. The recording samples the same phase of each vibration
-cycle. To resolve the box motion within a cycle, reduce the output interval
-before running.
-
-### Elastic sheet twisting
-
-Choose **Elastic sheet twisting (720°)** to see a sheet fold against
-itself. A single square layer of 371 × 186 spheres (2 mm diameter)
-connects two rigid Level-set rods. The left rod stays fixed. The project
-uses GPU execution by default. For a CPU-only build, choose **CPU** in
-**Run Preparation** before running.
-
-| Event | Time (s) | Motion of the right rod |
-| --- | ---: | --- |
-| Pre-stretch 10% | 0–0.5 | Move 74 mm along X |
-| Twist 720 deg | 0.5–8.5 | Rotate twice about X at 90°/s |
-| Hold both rods | 8.5–9 | Stay fixed |
-
-Submit through **Hold both rods** to run all 900,000 steps at 10 µs per
-step. The 5,000-step interval gives 181 frames including step zero.
-In **Results**, look along the X axis. Pause at 2.5, 4.5, 6.5 and 8.5 s
-for 180°, 360°, 540° and 720°. Step through the frames near 5.2 s to
-see the stacked layers bend into a second fold. Allow several gigabytes of
-disk space for a full recording.
-
 ## Small-scale examples
 
-Open these five projects from **File → Open Project → Small-scale Examples**.
-Use **Run Preparation → Submit → Run** to compute a case.
+Open these five projects from **File → Built-in Examples → Small-scale Examples**.
+Use **Run Preparation → Add to Queue → Run** to compute a case.
 
 | Example | Duration | Time step (s) | Output interval (steps) |
 | --- | ---: | ---: | ---: |
@@ -223,3 +107,131 @@ linear and angular velocities. The lowest surface node touches the floor.
 
 The level-set stiffnesses use the contact-area conversion from the
 [MercuryDPM Gömböc reference](https://bitbucket.org/mercurydpm/mercurydpm/src/02e8468643b2700c75f4048a0d649faa9c22df7e/Drivers/Clump/Gomboc/Gomboc.cpp#lines-127:142).
+
+## Medium-scale examples
+
+Open these five cases from **File → Built-in Examples → Medium-scale Examples**.
+They default to **GPU** on device 0 when available, subject to your execution preference.
+Add the project to the queue to run the full sequence. All five cases record
+one frame every 0.05 s of simulated time. Choose 20 fps and 1x speed in
+**Export > Animation (MP4)...** to match the recording cadence.
+
+- **Dry granular column collapse** uses 29,335 mobile glass spheres of
+  5 mm diameter, fixed rough-bed spheres and an upward-moving gate.
+  The solver settles the bed for 1 s, raises the gate and follows the flow
+  for 2 s from the start of gate motion. Use the gate start as the time
+  origin and the profile 5 mm above the rough-bed datum to compare runout
+  with the experiment. [Sarlin et al., 2021](https://doi.org/10.1103/PhysRevE.104.064904)
+- **Sphere–cylinder drum mixing** uses 11,000 spheres and 11,000 Level-set
+  particles representing cylinders of aspect ratio 1 with 642 surface nodes each. The 700 mm drum
+  rotates at 45 rpm for 30 s. Use a 36 mm sampling grid and the source's
+  count-weighted Lacey index for a comparison with Figure 9.
+  [Jiang et al., 2023](https://doi.org/10.1016/j.powtec.2023.118653)
+- **Steel–wood drum segregation** follows the loading and rotation of
+  [Maione et al., Test A](https://doi.org/10.1016/j.powtec.2016.10.073).
+  The closed drum has a 120 mm bore and a 135 mm internal length.
+  The drum stays fixed while 520 wood pellets settle for 1 s. At 1 s the
+  project adds 1,516 steel spheres above the wood and allows another 1 s
+  for settling. Both durations are modeling choices.
+  The wood pellets are 6 mm in diameter and 12 mm long. Each uses one
+  Level-set geometry in place of the paper's three-sphere model. The steel
+  spheres are 5.4 mm in diameter. The two charges are approximately 0.2 kg
+  and 1 kg, respectively.
+  At 2 s the drum starts rotating at 30 rpm for 16 s (eight turns).
+  The example uses a 25 µs step and 20 frames per second. Its CPU fallback uses eight threads.
+  Project times 2, 3, 4 and 18 s correspond to 0, 1, 2 and 16 s of rotation.
+  Compare the bottom and end views at those times and the final top view with
+  [Figures 2.22–2.23](https://docnum.univ-lorraine.fr/public/DDOC_T_2017_0088_MAIONE.pdf#page=115).
+  Look for wood near both ends and steel near the center. The initial
+  positions and Level-set contact stiffnesses are model approximations.
+
+### Brazil nut segregation
+
+Queue **Brazil nut segregation** and run through **Shake**. The first
+three Events add the lower bed, the nut and the upper bed. At 1.2 s the box
+starts vibrating vertically at 20 Hz with a 4 mm displacement amplitude.
+The run ends at 8 s. The 10 µs time step and 5,000-step output interval
+give 161 frames including step zero.
+
+In **Results**, plot the Z position of **Nut** and the mean Z position
+of **Upper bed**. The recording samples the same phase of each vibration
+cycle. To resolve the box motion within a cycle, reduce the output interval
+before running.
+
+### Elastic sheet twisting
+
+Choose **Elastic sheet twisting (720°)** to see a sheet fold against
+itself. A single square layer of 371 × 186 spheres (2 mm diameter)
+connects two rigid Level-set rods. The left rod stays fixed. The project
+uses GPU execution by default. For a CPU-only build, choose **CPU** in
+**Run Preparation** before running.
+
+| Event | Time (s) | Motion of the right rod |
+| --- | ---: | --- |
+| Pre-stretch 10% | 0–0.5 | Move 74 mm along X |
+| Twist 720 deg | 0.5–8.5 | Rotate twice about X at 90°/s |
+| Hold both rods | 8.5–9 | Stay fixed |
+
+Run through **Hold both rods** to complete all 900,000 steps at 10 µs per
+step. The 5,000-step interval gives 181 frames including step zero.
+In **Results**, look along the X axis. Pause at 2.5, 4.5, 6.5 and 8.5 s
+for 180°, 360°, 540° and 720°. Step through the frames near 5.2 s to
+see the stacked layers bend into a second fold. Allow several gigabytes of
+disk space for a full recording.
+
+## Large-scale examples
+
+Choose **File → Built-in Examples → Large-scale Examples**. Save the working
+copy on a drive with space for the recording. All four projects default to **GPU** on device 0.
+Check the device in **Simulation Plan → Run Preparation**. A saved execution
+preference can override the default. A CPU-only build uses **CPU**. Choose **Add to Queue** and **Run**.
+Use **Pause** for a temporary stop after a complete step.
+The first recorded frame is at step zero. The next scheduled frame appears
+after the interval below.
+
+| Project | Moving particles | Duration | Time step | Steps per frame | Frames including step zero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Silo discharge | 300,000 | 2 s | 4 µs | 12,500 | 41 |
+| Irregular sand packing | 100,000 | 3 s | 100 µs | 500 | 61 |
+| Rock avalanche | 50,000 | 4 s | 25 µs | 2,000 | 81 |
+| Pellet percolation in a coke bed | 67,405 | 11 s | 10 µs | 5,000 | 221 |
+
+Each row excludes walls and actuators. The recording cadence is 20 frames
+per simulated second. Contact counts and memory use can rise significantly
+as particles settle. In Results, adjust wall opacity to see the interior.
+
+### Silo discharge
+
+Six colored layers of 50,000 spheres settle for 0.25 s. The slide gate
+opens over 0.05 s. Watch which layers reach the receiving bin first over
+the next 1.7 s. The adapted benchmark uses a 125 mm barrel diameter and
+200 mm overall silo height, half the corresponding dimensions in
+[Berger, Section 11.2, Table 11.3](https://rbberger.github.io/assets/files/phd_dissertation.pdf#page=156).
+The outlet remains 40 mm across and the grains are 1.4 mm in diameter.
+The population and integration step differ from the original benchmark.
+
+### Irregular sand packing
+
+One grain geometry supplies 200 surface nodes per particle. The model
+uses a reconstructed initial packing and the sand geometry from the
+[GeoTaichi granular assembly example](https://github.com/Yihao-Shi/GeoTaichi/tree/6cae5a6998c4f0be9f59b5615bf2e26857df824f/examples/dem/LevelSet/GranularAssemble/test2).
+The six wall planes enclose a 15 × 7.5 × 30 m volume. Plot mean vertical
+position and kinetic energy over the settling interval. The imported
+grains and wall fields are included with the project.
+
+### Rock avalanche
+
+Ten bands of 5,000 irregular particles descend a 45° chute onto a 6.5 m
+horizontal bed. Each band has its own shape, 200 surface nodes per particle and an initial color. Follow
+their order at the slope transition and the final spread along X. This
+idealized channel illustrates gravity-driven motion on a change of slope.
+
+### Pellet percolation in a coke bed
+
+First settle 1,111 irregular coke particles in nine shapes for 0.5 s.
+The second Event adds 66,294 spherical pellets, 3 mm in diameter, and
+allows another 0.5 s of settling. The bottom plate and end wall then
+move 200 mm over 10 s. Follow the pellets near the moving wall. The
+20 mm/s speed accelerates this demonstration relative to the 1, 2 and
+4 mm/s cases in [Yu and Saxén (2012)](https://doi.org/10.2355/isijinternational.52.788).
+This is a 1.1 million step run. Allow for a long calculation even on a GPU.
