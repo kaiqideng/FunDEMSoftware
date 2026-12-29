@@ -8,13 +8,9 @@
 
 ## Breaking into 2027
 
-[![A hammer breaks the shell and the gold 2027 rises through the beads as the box vibrates](media/breaking-into-2027.gif)](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.0.1/breaking-to-2027-animation.mp4)
+![A hammer breaks a shell and the gold digits rise through the beads](media/breaking-into-2027.gif)
 
-A hammer breaks a bonded shell containing 20,000 small spheres and a single irregular particle shaped like **2027**. After the particles settle, the box starts vibrating. Watch the gold digits rise through the smaller beads around **8 seconds** into the video. This is the **Brazil nut effect**.
-
-FunDEM computed the motion of the spheres and level-set particles together on the GPU. You can inspect bond stress and breakage in **Results**. This showcase is separate from the built-in examples.
-
-[Download the original MP4](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.0.1/breaking-to-2027-animation.mp4) · 17 s · 1920 × 1080 · 30 fps
+A hammer breaks a shell filled with 20,000 small spheres and a single gold object shaped like “2027”. Once the particles settle, the box starts vibrating. The larger object rises through the smaller beads, illustrating the **Brazil nut effect**.
 
 ## Download for Windows x64
 
