@@ -50,7 +50,7 @@ with HDF5 support.
 
 ## Source and licensing
 
-See [the FunDEMGamma revision used in this release](https://github.com/kaiqideng/FunDEMGamma/commit/c72486642b159fef138b0482538539ceb34c0449)
+See [the FunDEMGamma revision used in this release](https://github.com/kaiqideng/FunDEMGamma/commit/5868a374d366aff37c7f71b1b6b8377dbaa1289d)
 for the solver source. The distribution includes its license and notices.
 See the [third-party notices](THIRD_PARTY_NOTICES.md) for additional
 dependencies and the accompanying license texts for their terms.

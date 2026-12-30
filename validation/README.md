@@ -9,7 +9,7 @@ FunDEM and FunDEMSPH use [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma)
 | [Circular jets](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/sphJet) | Emission times, free-flight trajectories, wall reaction and agreement between continuous and restarted calculations |
 | [Surface tension](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/sphSurfaceTension) | Droplet pressure difference and oscillation period. The finite liquid column provides a qualitative comparison of capillary breakup. |
 
-The [solver revision used by these Windows packages](https://github.com/kaiqideng/FunDEMGamma/commit/c72486642b159fef138b0482538539ceb34c0449)
+The [solver revision used by these Windows packages](https://github.com/kaiqideng/FunDEMGamma/commit/5868a374d366aff37c7f71b1b6b8377dbaa1289d)
 identifies the code behind FunDEM 2.0.1 and FunDEMSPH 0.1.0. The case
 links above point to the current reproduction instructions. The
 [comparison guide](https://github.com/kaiqideng/FunDEMGamma/tree/main/validation/externalComparison)

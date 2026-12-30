@@ -6,7 +6,7 @@ for that package. Keep those files with the application.
 
 ## FunDEMGamma
 
-The numerical core is [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma/commit/c72486642b159fef138b0482538539ceb34c0449).
+The numerical core is [FunDEMGamma](https://github.com/kaiqideng/FunDEMGamma/commit/5868a374d366aff37c7f71b1b6b8377dbaa1289d).
 The desktop application has its own source and distribution terms.
 The package includes the license and notices for the numerical core.
 
