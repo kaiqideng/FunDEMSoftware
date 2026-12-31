@@ -7,7 +7,7 @@
    fluid flow without any solids.
 2. In **Simulation Plan > Run Preparation > Execution**, set **Compute mode**
    to **CPU** or **GPU**. For GPU execution, select a compatible NVIDIA
-   device. Keep the supplied time step, output interval and boundary settings.
+   device. Keep the supplied time step, gravity, output interval and boundary settings.
 3. Choose **Add to Queue**, then **Run** if the queue is idle. In
    **Results > Animation**, press **Play** to view the recording.
 

@@ -48,6 +48,14 @@ On first use, the application creates a working copy in `Built-in/<example name>
 - **FunDEM** — Define materials, contact pairs and geometries in **Model**. In **Simulation Plan**, add particle instances to an event, then specify loads, prescribed motion or bonds. [Set up a DEM project](USER_MANUAL.md#open-and-prepare-a-project).
 - **FunDEMSPH** — In **Simulation Plan → SPH Settings**, set the fluid properties and wall sampling, then select **Lock**. Add a **Fluid Block** for the initial liquid or a **Fluid Jet** for an inlet. Enable **Fluid boundary** on each level-set solid that interacts with the fluid. [Set up a coupled project](FunDEMSPH/USER_MANUAL.md#coupled-sphdem).
 
+In **Simulation Plan → Run Preparation**, set the time step under **Execution** and vertical gravity under **Environment**. Both settings apply to every event in the project.
+
+### Import or preview a model
+
+Choose **Import → Modeling Plan (JSON)...** on the project toolbar. Try the [sphere bed](examples/modeling/sphereBed.json) in a new DEM project or the [fluid inlet](examples/modeling/fluidInlet.json) in a new FunDEMSPH fluid project. Select **Preview** to inspect the model, then **Apply** to accept the changes or **Discard** to keep the project unchanged.
+
+To connect a modeling assistant, configure a local MCP client to launch the executable with `--mcp`. You review proposed changes in the application before applying them. See the setup instructions for [FunDEM](USER_MANUAL.md#connect-a-modeling-assistant-over-mcp) or [FunDEMSPH](FunDEMSPH/USER_MANUAL.md#connect-a-modeling-assistant-over-mcp).
+
 ## Reopen or continue a project
 
 Choose **File → Open Project...** and select the `.fundem.json` file. The application loads the corresponding recording from `results/`. The adjacent `exports/` directory is the default destination for manual exports. When transferring a project, copy the entire project directory.

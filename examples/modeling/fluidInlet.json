@@ -1,0 +1,7 @@
+[
+  {"action":"configureRunPreparation","execution":{"gravityZ":-9.81,"mode":"cpu","timeStep":0.00001},"output":{"outputInterval":100}},
+  {"action":"configureSPH","parameters":{"spacing":0.02,"smoothingLength":0.026,"referenceDensity":1000,"dynamicViscosity":0.001,"soundSpeed":10,"surfaceTension":0,"settingsLocked":true}},
+  {"action":"create","kind":"event","alias":"release","name":"Release","parameters":{"steps":10000}},
+  {"action":"create","kind":"sphBlock","name":"Water","parameters":{"eventId":"$release","minimumPosition":[0,0,0],"particleCounts":[8,8,4]}},
+  {"action":"create","kind":"sphJet","name":"Inlet","parameters":{"eventId":"$release","outletCenter":[0.08,0.08,0.25],"direction":[0,0,-1],"radius":0.04,"speed":1,"startTime":0,"duration":0.05}}
+]

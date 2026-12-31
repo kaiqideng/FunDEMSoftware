@@ -1,0 +1,12 @@
+[
+  {"action":"configureRunPreparation","execution":{"gravityZ":-9.81,"mode":"cpu","timeStep":{"value":10,"unit":"us"}},"output":{"outputInterval":{"value":20,"unit":"fps"}}},
+  {"action":"create","kind":"material","alias":"grains","name":"Grains","parameters":{"density":2500,"youngModulus":{"value":10,"unit":"MPa"},"poissonRatio":0.25}},
+  {"action":"create","kind":"material","alias":"base","name":"Base","parameters":{"isWall":true,"youngModulus":{"value":10,"unit":"MPa"}}},
+  {"action":"create","kind":"materialPair","name":"Grain contacts","parameters":{"pairType":"sphereRelated","materialA":"$grains","materialB":"$grains","restitutionCoefficient":0.6,"slidingFrictionCoefficient":0.35}},
+  {"action":"create","kind":"materialPair","name":"Base contacts","parameters":{"pairType":"sphereRelated","materialA":"$base","materialB":"$grains","restitutionCoefficient":0.6,"slidingFrictionCoefficient":0.35}},
+  {"action":"create","kind":"sphereLattice","alias":"bed","name":"Sphere packing","parameters":{"count":[6,6,3],"radius":{"value":5,"unit":"mm"}}},
+  {"action":"create","kind":"plane","alias":"plane","name":"Floor","parameters":{"size":0.25,"gridSpacing":0.005,"padding":4}},
+  {"action":"create","kind":"event","alias":"fall","name":"Free fall","parameters":{"steps":{"value":0.5,"unit":"s"}}},
+  {"action":"create","kind":"eventParticleInstances","name":"Floor","parameters":{"eventId":"$fall","geometryId":"$plane","materialId":"$base"}},
+  {"action":"create","kind":"eventParticleInstances","name":"Grains","parameters":{"eventId":"$fall","particleTemplateId":"$bed","materialId":"$grains","position":{"value":[0,0,60],"unit":"mm"}}}
+]

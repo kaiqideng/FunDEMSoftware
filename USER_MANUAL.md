@@ -29,7 +29,7 @@ Shortcuts** for the current key bindings.
 | --- | --- |
 | Set the default project directory and execution settings | **Edit > Preferences...** |
 | Set the name and location of a project | **File > New Project...** or **Save Project As...** |
-| Change compute mode, time step, boundary or recording interval | **Simulation Plan > Run Preparation** |
+| Change compute mode, time step, gravity, boundary or recording interval | **Simulation Plan > Run Preparation** |
 | Find the recording on disk | Open `results/` beside the project file. |
 | Find objects using a material, geometry or Packing | Right-click the definition in **Model** and choose **References...** |
 | Restore a hidden panel or reset panel sizes | **View > Panels** or **View > Restore Layout** |
@@ -103,6 +103,57 @@ as needed. Enabling softening also enables fracture. Disabling fracture
 clears softening. Enter the material properties in **Property**. To change
 the failure options later, choose **Reconfigure**.
 
+## Import a modeling plan
+
+Open an editable project. On its toolbar, choose **Import > Modeling Plan (JSON)...** and select a local JSON file. Review the proposed objects, settings and particle counts. Select a row and choose **Preview** to inspect its geometry, packing or event scene.
+
+- **Apply** accepts the complete plan as one project edit. Save the project separately. Use **Undo** to reverse the edit when the history budget permits.
+- **Discard** leaves the open project unchanged. Cancellation or a failed operation also leaves it unchanged.
+- Review warnings before adding the project to the queue. A partial model can be edited further. A Bond definition creates connections when its event begins.
+
+A plan is an ordered array of operations. Assign an optional `alias` when creating an object and refer to it later with `$alias`. Use the stable object ID in the project when editing an existing object. Relative OBJ and DAT paths start in the folder containing the plan.
+
+In a new standalone DEM project, this example creates a material, a 24-sphere packing and an instance in a settling event. The example illustrates placement. Add the required boundaries and contact properties before using it for a physical study.
+
+```json
+[
+  {"action":"configureRunPreparation","execution":{"gravityZ":-9.81}},
+  {"action":"create","kind":"material","name":"Glass","alias":"glass","parameters":{"density":2500}},
+  {"action":"create","kind":"sphereLattice","name":"Bed","alias":"bed","parameters":{"count":[2,3,4],"radius":{"value":5,"unit":"mm"}}},
+  {"action":"create","kind":"event","name":"Settling","alias":"settle","parameters":{"steps":10000}},
+  {"action":"create","kind":"eventParticleInstances","name":"Beads","parameters":{"eventId":"$settle","particleTemplateId":"$bed","materialId":"$glass"}}
+]
+```
+
+The first action sets **Run Preparation > Environment > Gravity Z (m/s²)** for every event.
+
+Plain numbers use the units shown in the corresponding editor. Explicit quantities may use compatible units such as `mm`, `MPa` or `rpm`. Set the time step before specifying event durations in seconds. Durations and frame intervals must resolve to whole integration steps.
+
+## Connect a modeling assistant over MCP
+
+An MCP client can start FunDEM in a dedicated window and inspect one project. Use a trusted client. The client can receive project names, object parameters, file references and validation messages. Check the client's data handling policy before sharing a project.
+
+1. In your client, add a local **stdio** server. Set the command to the full path of `FunDEM.exe` and supply `--mcp` as the first argument. For a saved project, add its full `.fundem.json` path as a second argument.
+2. If you omit the project path, create or open a project in the window started by the client. Keep that project tab active. Opening another tab does not transfer the session. Restart the connection to work on a different project.
+3. Ask the assistant to inspect the project, prepare a preview and report any warnings. An example request is *List the existing materials. Propose a new particle material named Glass with a density of 2,500 kg/m³. Show me the changes before I apply them.*
+4. Ask the assistant to request desktop review. In **Review Modeling Changes (MCP)**, inspect the selected changes and use **Preview** for geometry and event scenes. **Apply** accepts one project edit. **Discard** leaves the project unchanged.
+5. Use **Save Project** to keep the accepted changes. The user controls saving, queue entry and computation in the desktop window.
+
+Example configuration for clients that use an `mcpServers` object. Replace both paths with your own.
+
+```json
+{
+  "mcpServers": {
+    "fundem": {
+      "command": "C:/Applications/FunDEM/FunDEM.exe",
+      "args": ["--mcp", "D:/Projects/Bed/Bed.fundem.json"]
+    }
+  }
+}
+```
+
+Each successful preview replaces the previous one. A failed plan leaves the last valid preview available. If you change the project before review, request a fresh preview. MCP accepts relative paths to OBJ and DAT files inside the project folder. The normal file importer continues to resolve assets relative to the plan file.
+
 ## Choose where to save files
 
 Each tab represents one project. When you start FunDEM or close the last
@@ -139,16 +190,17 @@ project in its own folder.
 
 ### Opening an older project
 
-For older projects with a common time step, FunDEM uses that value in
-**Run Preparation**. If events use different time steps, FunDEM reports a
-conflict to prevent unintended changes to their durations. If a project
-lacks a shared recording interval, FunDEM uses the interval from the first
-event that advances the simulation. Where separate State and Animation
-intervals are present, it uses the smaller valid interval.
+FunDEM moves the common time step and vertical gravity from older events
+to **Run Preparation**. Check **Execution > Time step (s)** and
+**Environment > Gravity Z (m/s²)**. If ordinary events disagree on either
+value, resolve the conflict before opening the project.
 
-**Save Project** saves the shared interval and removes the previous output
-path from the project settings. Existing recordings keep their original
-timestamps.
+If a project has no shared recording interval, the first event that advances
+the simulation supplies it. Where separate State and Animation intervals
+exist, FunDEM uses the shorter valid interval.
+
+**Save Project** stores these shared settings and clears the old output path.
+Existing recordings retain their original timestamps and gravity values.
 
 ## Run events
 
@@ -169,13 +221,15 @@ particles settle and a second to open a gate.
 4. Add **Bonds** if needed. Under **Particle External Constraints**, set
    the loads and motions that apply during this event.
 
-### Set the time step and recording interval
+### Set the time step, gravity and recording interval
 
 Open **Simulation Plan > Run Preparation** before queueing the project.
 
 - Under **Execution**, choose **Compute mode** and set **Time step (s)**.
   These settings apply to all events. CPU and Hybrid use **CPU threads**.
   GPU and Hybrid use the selected **GPU device**.
+- Under **Environment**, set **Gravity Z (m/s²)** for the whole project.
+  The default is −9.81. Set 0 for zero vertical gravity.
 - Under **Output**, set **Output interval (steps)**. The default is
   1,000 steps. The output interval affects recording frequency and disk use.
   It leaves the integration step unchanged.
@@ -581,8 +635,9 @@ checkpoint available until you save the new project.
 1. Choose **Import > Solver Checkpoint (FSTART)...** and select the
    FunDEMGamma `.fstart` file. The checkpoint opens in **Results**.
 2. Switch to **Simulation Plan** and add an event after **Imported State**.
-   Set **Steps**. Gravity defaults to the value stored in the checkpoint.
-3. Review the time step, restored boundary and compute mode in **Run Preparation**.
+   Set **Steps**.
+3. In **Run Preparation**, review **Environment > Gravity Z (m/s²)**, time step,
+   boundary and compute mode. Gravity defaults to the checkpoint value.
    Define external loads and prescribed motions for the new event.
 4. Save the project. Select **Add to Queue**, then **Run** if the queue is idle.
 

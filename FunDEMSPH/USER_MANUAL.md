@@ -30,7 +30,7 @@ Shortcuts** for the current key bindings.
 | --- | --- |
 | Set the default project directory and execution settings | **Edit > Preferences...** |
 | Set the name and location of a project | **File > New Project...** or **Save Project As...** |
-| Change compute mode, time step, boundary or recording interval | **Simulation Plan > Run Preparation** |
+| Change compute mode, time step, gravity, boundary or recording interval | **Simulation Plan > Run Preparation** |
 | Find the recording on disk | Open `results/` beside the project file. |
 | Find objects using a material, geometry or Packing | Right-click the definition in **Model** and choose **References...** |
 | Restore a hidden panel or reset panel sizes | **View > Panels** or **View > Restore Layout** |
@@ -50,6 +50,61 @@ Shortcuts** for the current key bindings.
 separate Results history. Right-click a Work Tree selection and choose
 **Delete...**, or press Delete while the tree has focus. In Results, only
 editable analysis objects can be deleted this way.
+
+## Import a modeling plan
+
+Open an editable project. On its toolbar, choose **Import > Modeling Plan (JSON)...** and select a local JSON file. Review the proposed objects, settings and particle counts. Select a row and choose **Preview** to inspect its geometry, packing or event scene.
+
+- **Apply** accepts the complete plan as one project edit. Save the project separately. Use **Undo** to reverse the edit when the history budget permits.
+- **Discard** leaves the open project unchanged. Cancellation or a failed operation also leaves it unchanged.
+- Review warnings before adding the project to the queue. A partial model can be edited further. A Bond definition creates connections when its event begins.
+
+A plan is an ordered array of operations. Assign an optional `alias` when creating an object and refer to it later with `$alias`. Use the stable object ID in the project when editing an existing object. Relative OBJ and DAT paths start in the folder containing the plan.
+
+In a new standalone DEM project, this example creates a material, a 24-sphere packing and an instance in a settling event. The example illustrates placement. Add the required boundaries and contact properties before using it for a physical study.
+
+```json
+[
+  {"action":"configureRunPreparation","execution":{"gravityZ":-9.81}},
+  {"action":"create","kind":"material","name":"Glass","alias":"glass","parameters":{"density":2500}},
+  {"action":"create","kind":"sphereLattice","name":"Bed","alias":"bed","parameters":{"count":[2,3,4],"radius":{"value":5,"unit":"mm"}}},
+  {"action":"create","kind":"event","name":"Settling","alias":"settle","parameters":{"steps":10000}},
+  {"action":"create","kind":"eventParticleInstances","name":"Beads","parameters":{"eventId":"$settle","particleTemplateId":"$bed","materialId":"$glass"}}
+]
+```
+
+The first action sets **Run Preparation > Environment > Gravity Z (m/s²)** for every event.
+
+Plain numbers use the units shown in the corresponding editor. Explicit quantities may use compatible units such as `mm`, `MPa` or `rpm`. Set the time step before specifying event durations in seconds. Durations and frame intervals must resolve to whole integration steps.
+
+For a coupled project, use `configureSPH` with `parameters` and set `settingsLocked` to `true` before creating a `sphBlock` or `sphJet`. Unlocking SPH Settings removes existing Fluid Blocks and Fluid Jets from the candidate. Review those removals before applying the plan.
+
+## Connect a modeling assistant over MCP
+
+An MCP client can start FunDEMSPH in a dedicated window and inspect one project. Use a trusted client. The client can receive project names, object parameters, file references and validation messages. Check the client's data handling policy before sharing a project.
+
+1. In your client, add a local **stdio** server. Set the command to the full path of `FunDEMSPH.exe` and supply `--mcp` as the first argument. For a saved project, add its full `.fundem.json` path as a second argument.
+2. If you omit the project path, create or open a project in the window started by the client. Keep that project tab active. Opening another tab does not transfer the session. Restart the connection to work on a different project.
+3. Ask the assistant to inspect the project, prepare a preview and report any warnings. An example request is *List the existing materials. Propose a new particle material named Glass with a density of 2,500 kg/m³. Show me the changes before I apply them.*
+4. Ask the assistant to request desktop review. In **Review Modeling Changes (MCP)**, inspect the selected changes and use **Preview** for geometry and event scenes. **Apply** accepts one project edit. **Discard** leaves the project unchanged.
+5. Use **Save Project** to keep the accepted changes. The user controls saving, queue entry and computation in the desktop window.
+
+Example configuration for clients that use an `mcpServers` object. Replace both paths with your own.
+
+```json
+{
+  "mcpServers": {
+    "fundemsph": {
+      "command": "C:/Applications/FunDEMSPH/FunDEMSPH.exe",
+      "args": ["--mcp", "D:/Projects/Bed/Bed.fundem.json"]
+    }
+  }
+}
+```
+
+Each successful preview replaces the previous one. A failed plan leaves the last valid preview available. If you change the project before review, request a fresh preview. MCP accepts relative paths to OBJ and DAT files inside the project folder. The normal file importer continues to resolve assets relative to the plan file.
+
+For a coupled model, review the SPH Settings lock and the fluid source list. Unlocking the settings removes all Fluid Blocks and Fluid Jets from the preview.
 
 ## Choose where to save files
 
@@ -87,14 +142,17 @@ project in its own folder.
 
 ### Opening an older project
 
-Older projects with one common event time step use that value in Run
-Preparation. If events specify different time steps, FunDEMSPH cannot open
-the project with a single time step. If a project has no shared
-output interval, FunDEMSPH uses the interval from the first event that
-advances the simulation. If the event specifies separate State and
-Animation intervals, FunDEMSPH uses the shorter valid interval.
-**Save Project** stores this interval under Run Preparation. Opening the
-project leaves the original file and recordings unchanged.
+FunDEMSPH moves the common time step and vertical gravity from older events
+to **Run Preparation**. Check **Execution > Time step (s)** and
+**Environment > Gravity Z (m/s²)**. If ordinary events disagree on either
+value, resolve the conflict before opening the project.
+
+If a project has no shared recording interval, the first event that advances
+the simulation supplies it. Where separate State and Animation intervals
+exist, FunDEMSPH uses the shorter valid interval.
+
+**Save Project** stores these shared settings in the project file.
+Existing recordings retain their original timestamps and gravity values.
 
 ## Choose CPU or GPU
 
@@ -158,9 +216,7 @@ the current setup, choose **File > Save Project As...** before unlocking.
 
 ### Add the Event and fluid sources
 
-Click **+** beside **Events** and enter the **Name** and **Steps**. Select
-the event to set **Simulation > Gravity Z (m/s²)** in Property. The default
-is −9.81 m/s². Both jet examples use zero gravity.
+Click **+** beside **Events** and enter the **Name** and **Steps**.
 
 Click **+** beside the event's **Particle Instances** and choose a source.
 
@@ -202,18 +258,21 @@ event. Zero keeps the constraint active throughout. A positive value N
 releases the body after step N. **L-shaped block settling** holds the block
 for 100,000 steps (1 s), then releases it.
 
-### Set the duration and recording interval
+### Set the duration, gravity and recording interval
 
-In **Simulation Plan > Run Preparation**, review the three groups.
+In **Simulation Plan > Run Preparation**, review the following settings.
 
 1. Under **Execution**, [choose CPU or GPU](#choose-cpu-or-gpu) and set
    **Time step (s)**. This is the DEM time step. Event duration equals
    **Steps** multiplied by the DEM time step. For example, 100,000 steps
    at 0.00001 s per step simulate 1 s.
-2. Under **Boundary**, **Default** estimates the fluid domain
+2. Under **Environment**, set **Gravity Z (m/s²)** for the fluid and solids.
+   The default is −9.81. Both jet examples use 0. Coupled checkpoint
+   imports retain the saved gravity and make this field read-only.
+3. Under **Boundary**, **Default** estimates the fluid domain
    from the solids, fluid blocks and expected jet paths. With **Custom**,
    allow space for the outlets, upstream inlet layers and downstream flow.
-3. Under **Output**, set **Output interval (steps)**. The interval controls the
+4. Under **Output**, set **Output interval (steps)**. The interval controls the
    number of frames saved for playback, plots and exports. It does not
    change the integration time step.
 
@@ -391,13 +450,15 @@ use one simulation event, nonperiodic boundaries and CPU or GPU execution.
 4. Add **Bonds** if needed. Under **Particle External Constraints**, set
    the loads and motions that apply during this event.
 
-### Set the time step and recording interval
+### Set the time step, gravity and recording interval
 
 Open **Simulation Plan > Run Preparation** before queueing the project.
 
 - Under **Execution**, choose **Compute mode** and set **Time step (s)**.
   These settings apply to all events. CPU and Hybrid use **CPU threads**.
   GPU and Hybrid use the selected **GPU device**.
+- Under **Environment**, set **Gravity Z (m/s²)** for the whole project.
+  The default is −9.81. Set 0 for zero vertical gravity.
 - Under **Output**, set **Output interval (steps)**. The default is
   1,000 steps. The output interval affects recording frequency and disk use.
   It leaves the integration step unchanged.
@@ -823,10 +884,9 @@ checkpoint files available until you save the new project.
    keep the matching SPH companion file in the same folder. Review the
    imported state in **Results**.
 2. In **Simulation Plan**, add an event after the imported state. Enter
-   **Steps** for the new event. The initial gravity setting comes from the
-   checkpoint.
-3. In **Run Preparation**, review the restored boundary, time step and
-   compute mode.
+   **Steps** for the new event.
+3. In **Run Preparation**, check the restored **Environment > Gravity Z (m/s²)**,
+   boundary, time step and compute mode.
 4. Save the new project. Choose **Add to Queue**, then **Run** if the queue
    is idle. The new recording begins at step and time zero.
 

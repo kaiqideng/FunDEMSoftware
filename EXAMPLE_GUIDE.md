@@ -26,7 +26,8 @@ working copy is first created.
 
 1. Choose **File > Built-in Examples > Small-scale Examples > Sphere rebound**.
    In **Simulation Plan > Run Preparation**, check **Compute mode**. The model
-   defaults to one CPU thread. Keep **Time step (s)** at 0.0001.
+   defaults to one CPU thread. Keep **Time step (s)** at 0.0001 and
+   **Environment > Gravity Z (m/s²)** at −9.81.
 2. Choose **Add to Queue**, then **Run** if the queue is idle.
 3. After **Drop** finishes, **Results** opens the **Kinetic energy** plot.
    Select **Animation** for playback.
