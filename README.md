@@ -14,7 +14,9 @@
 | [FunDEM 2.0.1](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/2.0.1) | CPU, GPU or Hybrid | [CUDA ZIP](https://github.com/kaiqideng/FunDEMSoftware/releases/download/2.0.1/FunDEM-Workbench-Windows-CUDA-x64.zip) |
 | [FunDEMSPH 0.1.0](https://github.com/kaiqideng/FunDEMSoftware/releases/tag/sph-v0.1.0) | CPU or GPU for SPH and coupled SPH–DEM. Hybrid is available for standalone DEM only. | [CPU and GPU ZIP](https://github.com/kaiqideng/FunDEMSoftware/releases/download/sph-v0.1.0/FunDEMSPH-Windows-x64.zip) |
 
-**System requirements.** CPU mode does not require an NVIDIA GPU. GPU and Hybrid modes require one NVIDIA GPU with compute capability 7.5 or higher. The driver must support CUDA 13.2 for FunDEM or CUDA 12.9 for FunDEMSPH.
+**System requirements.** CPU mode does not require an NVIDIA GPU. GPU and Hybrid modes require an NVIDIA GPU with compute capability 7.5 or higher and a compatible NVIDIA driver. We recommend the latest driver available for your GPU.
+
+**CUDA builds.** The FunDEM CUDA package was built with CUDA 13.2 and FunDEMSPH with CUDA 12.9. These are build versions. [NVIDIA driver compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html) depends on the GPU and the features used, including runtime compilation.
 
 **Installation.** Extract the complete ZIP archive. Keep the directory structure intact and launch `Windows/FunDEM.exe` or `Windows/FunDEMSPH.exe`. The packages include the required runtime libraries. The CUDA Toolkit is not required.
 
