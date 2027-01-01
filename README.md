@@ -56,7 +56,7 @@ In **Simulation Plan → Run Preparation**, set the time step under **Execution*
 
 Choose **Import → Modeling Plan (JSON)...** on the project toolbar. Try the [sphere bed](examples/modeling/sphereBed.json) in a new DEM project or the [fluid inlet](examples/modeling/fluidInlet.json) in a new FunDEMSPH fluid project. Select **Preview** to inspect the model, then **Apply** to accept the changes or **Discard** to keep the project unchanged.
 
-To connect a modeling assistant, configure a local MCP client to launch the executable with `--mcp`. You review proposed changes in the application before applying them. See the setup instructions for [FunDEM](USER_MANUAL.md#connect-a-modeling-assistant-over-mcp) or [FunDEMSPH](FunDEMSPH/USER_MANUAL.md#connect-a-modeling-assistant-over-mcp).
+To connect a modeling assistant, configure a local MCP client to launch the executable with `--mcp`. The application runs in the background until you request a review. You can then apply or discard the proposed changes. See the setup instructions for [FunDEM](USER_MANUAL.md#connect-a-modeling-assistant-over-mcp) or [FunDEMSPH](FunDEMSPH/USER_MANUAL.md#connect-a-modeling-assistant-over-mcp).
 
 ## Reopen or continue a project
 

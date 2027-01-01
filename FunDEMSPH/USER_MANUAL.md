@@ -81,12 +81,12 @@ For a coupled project, use `configureSPH` with `parameters` and set `settingsLoc
 
 ## Connect a modeling assistant over MCP
 
-An MCP client can start FunDEMSPH in a dedicated window and inspect one project. Use a trusted client. The client can receive project names, object parameters, file references and validation messages. Check the client's data handling policy before sharing a project.
+FunDEMSPH starts in the background when a modeling assistant connects over MCP. The assistant can inspect one project, validate it and prepare changes without opening a window. Use a trusted client. The client can receive project names, object parameters, file references and validation messages. Check the client's data handling policy before sharing a project.
 
 1. In your client, add a local **stdio** server. Set the command to the full path of `FunDEMSPH.exe` and supply `--mcp` as the first argument. For a saved project, add its full `.fundem.json` path as a second argument.
-2. If you omit the project path, create or open a project in the window started by the client. Keep that project tab active. Opening another tab does not transfer the session. Restart the connection to work on a different project.
+2. Omit the path to start with a new, unsaved project. To work on a different project, update the path and restart the connection.
 3. Ask the assistant to inspect the project, prepare a preview and report any warnings. An example request is *List the existing materials. Propose a new particle material named Glass with a density of 2,500 kg/m³. Show me the changes before I apply them.*
-4. Ask the assistant to request desktop review. In **Review Modeling Changes (MCP)**, inspect the selected changes and use **Preview** for geometry and event scenes. **Apply** accepts one project edit. **Discard** leaves the project unchanged.
+4. Ask the assistant to request a review. FunDEMSPH opens the project window and displays **Review Modeling Changes (MCP)**. Keep the original project tab active while using the assistant. In the dialog, inspect the selected changes and use **Preview** for geometry and event scenes. **Apply** accepts one project edit. **Discard** leaves the project unchanged.
 5. Use **Save Project** to keep the accepted changes. The user controls saving, queue entry and computation in the desktop window.
 
 Example configuration for clients that use an `mcpServers` object. Replace both paths with your own.
@@ -102,7 +102,7 @@ Example configuration for clients that use an `mcpServers` object. Replace both 
 }
 ```
 
-Each successful preview replaces the previous one. A failed plan leaves the last valid preview available. If you change the project before review, request a fresh preview. MCP accepts relative paths to OBJ and DAT files inside the project folder. The normal file importer continues to resolve assets relative to the plan file.
+Each successful preview replaces the previous one. A failed plan leaves the last valid preview available. If you change the project before review, request a fresh preview. Save the project before referencing OBJ or DAT files over MCP. Use relative paths to files inside the project folder. The normal file importer continues to resolve assets relative to the plan file.
 
 For a coupled model, review the SPH Settings lock and the fluid source list. Unlocking the settings removes all Fluid Blocks and Fluid Jets from the preview.
 
